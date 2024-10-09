@@ -1,0 +1,19 @@
+'use client'; // 告诉 Next.js 这是一个客户端组件
+
+import { useState } from 'react';
+import { Settings } from "@/components/chat/settings/Settings";
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import LoginModal from "@/components/LoginModal";
+
+export default function Home() {
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+
+  return (
+    <main className="flex h-[calc(100vh-57px)] overflow-hidden relative">
+      <Settings />
+      <ChatPanel />
+      {/* <button onClick={() => setIsLoginOpen(true)}>Login</button> */}
+      <LoginModal isOpen={isLoginOpen} onClose={() => setIsLoginOpen(false)} />
+    </main>
+  );
+}

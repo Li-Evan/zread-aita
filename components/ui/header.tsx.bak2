@@ -1,0 +1,47 @@
+'use client'; // 标记这个组件为客户端组件，因为我们要使用 useState 和 useEffect
+
+import * as React from 'react'
+import Link from 'next/link'
+import { Button } from '@/components/ui/button'
+import { IconSeparator } from '@/components/ui/icon'
+import { FaArrowRightToBracket } from 'react-icons/fa6'
+
+function UserOrLogin() {
+  const [user, setUser] = React.useState<{ username: string, role: string } | null>(null);
+
+  React.useEffect(() => {
+    // 检查 localStorage 中是否有用户信息
+    const storedUser = localStorage.getItem('user');
+    if (storedUser) {
+      setUser(JSON.parse(storedUser)); // 设置用户信息
+    }
+  }, []);
+  return (
+    <>
+      <div className="flex items-center gap-4">
+        <IconSeparator className="w-6 h-6 text-muted-foreground/50" />
+        {user ? (
+          // 如果用户已经登录，显示用户信息
+          <div className="flex items-center gap-2">
+            <span>Welcome, {user.username} ({user.role})</span>
+          </div>
+        ) : (
+          // 如果没有登录，显示登录按钮
+          <Button variant="outline" asChild className="-ml-2">
+            Login
+          </Button>
+        )}
+      </div>
+    </>
+  );
+}
+
+export function Header() {
+  return (
+      <div className="flex items-center">
+        <React.Suspense fallback={<div className="flex-1 overflow-auto" />}>
+          <UserOrLogin />
+        </React.Suspense>
+      </div>
+  )
+}

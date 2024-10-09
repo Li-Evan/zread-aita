@@ -1,0 +1,52 @@
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Settings } from "@/components/chat/settings/Settings";
+import { ChatPanel } from "@/components/chat/ChatPanel";
+import LoginModal from "@/components/LoginModal";
+import { useAuth } from '@/context/AuthContext'; // 导入 useAuth
+export default function Home() {
+  // 用于存储登录状态
+  const [isLoginOpen, setIsLoginOpen] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false); // 默认未登录
+
+  // 模拟从服务器检查用户是否登录的逻辑
+  useEffect(() => {
+    // 这里可以替换为实际的登录状态检查，比如调用API
+    const loggedIn = localStorage.getItem('isLoggedIn') === 'true';
+
+    // 如果用户未登录，则弹出登录弹窗
+    if (!loggedIn) {
+      setIsLoginOpen(true);
+    } else {
+      setIsLoggedIn(true);
+    }
+  }, []);
+
+  // 处理登录成功后的状态更新
+  const handleLoginSuccess = () => {
+    setIsLoggedIn(true);
+    setIsLoginOpen(false);
+    localStorage.setItem('isLoggedIn', 'true'); // 模拟登录后的持久化存储
+    setUser(user); // 更新全局状态
+  };
+
+  // 如果没有登录，不渲染其他内容
+  if (!isLoggedIn) {
+    return (
+      <LoginModal
+        isOpen={isLoginOpen}
+        onClose={() => setIsLoginOpen(false)}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+  }
+
+  // 登录成功后展示页面内容
+  return (
+    <main className="flex h-[calc(100vh-57px)] overflow-hidden relative">
+      <Settings />
+      <ChatPanel />
+    </main>
+  );
+}

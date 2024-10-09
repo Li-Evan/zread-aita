@@ -1,0 +1,66 @@
+"use client";
+
+import React, { useState } from "react";
+import axios from "axios";
+import { useAuth } from "@/context/AuthContext"; // 导入 useAuth
+
+export default function LoginModal({
+  isOpen,
+  onClose,
+  onLoginSuccess,
+}: {
+  isOpen: boolean;
+  onClose: () => void;
+  onLoginSuccess: () => void;
+}) {
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const { setUser } = useAuth(); // 使用全局的 setUser 函数来更新用户状态
+
+  const handleLogin = async () => {
+    try {
+      const response = await axios.post("/api/login", { username, password });
+
+      if (response.data.message === "Login successful") {
+        // 登录成功，缓存用户信息
+        const user = response.data.user;
+
+        if (user) {
+          localStorage.setItem("user", JSON.stringify(user)); // 缓存到 localStorage
+
+          setUser(user); // 更新全局用户状态
+
+          onLoginSuccess(); // 调用父组件传递的登录成功回调
+        }
+      }
+    } catch (err) {
+      setError("Invalid username or password");
+    }
+  };
+
+  if (!isOpen) return null;
+
+  return (
+    <div className="modal">
+      <div className="modal-content">
+        <h2>Login</h2>
+        <input
+          type="text"
+          placeholder="Username"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+        />
+        <input
+          type="password"
+          placeholder="Password"
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <button onClick={handleLogin}>Login</button>
+        {error && <p style={{ color: "red" }}>{error}</p>}
+        <button onClick={onClose}>Close</button>
+      </div>
+    </div>
+  );
+}
