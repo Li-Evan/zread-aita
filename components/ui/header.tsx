@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { IconSeparator } from '@/components/ui/icon';
 import { FaArrowRightToBracket } from 'react-icons/fa6';
 import { useAuth } from '@/context/AuthContext'; // 导入 useAuth
+import { LogoutButton } from '@/components/ui/logout-button';
 
 function UserOrLogin() {
   const { user } = useAuth(); // 从全局状态获取用户信息
@@ -17,6 +18,7 @@ function UserOrLogin() {
           // 如果用户已经登录，显示用户信息
           <div className="flex items-center gap-2">
             <span>Welcome, {user.username} ({user.role})</span>
+            <LogoutButton />
           </div>
         ) : (
           // 如果没有登录，显示登录按钮
@@ -31,10 +33,10 @@ function UserOrLogin() {
 
 export function Header() {
   return (
-      <div className="flex items-center">
-        <React.Suspense fallback={<div className="flex-1 overflow-auto" />}>
-          <UserOrLogin />
-        </React.Suspense>
-      </div>
+    <div className="flex items-center">
+      <React.Suspense fallback={<div className="flex-1 overflow-auto" />}>
+        <UserOrLogin />
+      </React.Suspense>
+    </div>
   );
 }

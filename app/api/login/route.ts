@@ -5,7 +5,7 @@
 // export async function POST(req: Request) {
 //   const { username, password } = await req.json();
 //   const db = await openDB();
-  
+
 //   const stmt = db.prepare('SELECT * FROM users WHERE username = ?');
 //   const user = stmt.get(username);
 
