@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 import { useAuth } from "@/context/AuthContext"; // 导入 useAuth
+import { Button } from "./ui/button";
 
 export default function LoginModal({
   isOpen,
@@ -44,22 +45,25 @@ export default function LoginModal({
   return (
     <div className="modal">
       <div className="modal-content">
-        <h2>Login</h2>
-        <input
-          type="text"
-          placeholder="Username"
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
-        />
-        <input
-          type="password"
-          placeholder="Password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <button onClick={handleLogin}>Login</button>
-        {error && <p style={{ color: "red" }}>{error}</p>}
-        <button onClick={onClose}>Close</button>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+          <input
+            type="text"
+            placeholder="Username"
+            value={username}
+            onChange={(e) => setUsername(e.target.value)}
+            style={{ textAlign: 'center', display: 'block', marginBottom: '10px', height: '30px' }}
+          />
+          <input
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            style={{ textAlign: 'center', display: 'block', marginBottom: '10px', height: '30px' }}
+          />
+          <Button onClick={handleLogin}>Login</Button>
+          {error && <p style={{ color: "red" }}>{error}</p>}
+          {/* <Button onClick={onClose}>Close</Button> */}
+        </div>
       </div>
     </div>
   );
