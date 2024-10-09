@@ -8,7 +8,7 @@ import { sanitizeText } from "@/lib/pdf/helpers";
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = `${process.cwd()}/app/api/pdfs/embed/pdf.worker.min.js`;
 
-export const maxDuration = 300;
+export const maxDuration = 60;
 
 export const POST = async (request: NextRequest) => {
   console.log("get embedding request", request)
