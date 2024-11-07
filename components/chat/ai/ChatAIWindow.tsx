@@ -37,7 +37,6 @@ export const ChatAIWindow = () => {
 
   const isInvalidChat = !selectedPdf;
 
-  // 等待 user 加载完成
   if (!isUserLoaded) return <p>Loading...</p>;
 
   const getStorageKey = () =>
@@ -59,7 +58,7 @@ export const ChatAIWindow = () => {
     if (savedModel) setSelectedModel(JSON.parse(savedModel));
   }, [setSelectedPdf, setSelectedModel]);
 
-  // 初始化会话数据，从服务器和 localStorage 恢复
+  // 初始化会话数据，从 localStorage 恢复
   useEffect(() => {
     const storageKey = getStorageKey();
 
@@ -68,13 +67,12 @@ export const ChatAIWindow = () => {
       if (savedData) {
         const parsedData = JSON.parse(savedData);
         if (parsedData.messages) setMessages(parsedData.messages);
-        if (parsedData.selectedModel)
-          setSelectedModel(parsedData.selectedModel);
+        if (parsedData.selectedModel) setSelectedModel(parsedData.selectedModel);
       }
     }
   }, [selectedPdf, setMessages, setSelectedModel]);
 
-  // 保存会话数据到服务器和 localStorage
+  // 当 messages、selectedPdf 或 selectedModel 更新时保存会话到 localStorage 和服务器
   useEffect(() => {
     const storageKey = getStorageKey();
 
@@ -83,11 +81,10 @@ export const ChatAIWindow = () => {
         messages,
         selectedModel,
       };
-      // 更新 localStorage
+
       localStorage.setItem(storageKey, JSON.stringify(dataToSave));
 
-      // 延迟保存到服务器
-      if (user && selectedPdf && selectedModel) {
+      if (user && selectedPdf) {
         saveSession(user, selectedPdf.id, selectedModel, messages);
       }
     }

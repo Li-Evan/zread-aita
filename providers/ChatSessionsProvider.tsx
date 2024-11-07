@@ -14,14 +14,15 @@ import { Message } from "ai";
 import { User } from "@/context/AuthContext";
 import { Model } from "@/types";
 
-// 定义一个全局唯一的计时器变量
+// 定义全局计时器
 let uniqueSaveTimeout: NodeJS.Timeout | null = null;
 
-// 定义会话结构，包括 userId 字段
+// 定义会话结构
 interface ChatSession {
   userId: number;
   pdfId: string;
   messages: Message[];
+  selectedModel: Model | undefined;
   lastUpdated: string;
 }
 
@@ -53,12 +54,12 @@ export const useChatSessions = () => {
 export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
   children,
 }) => {
-  // 获取存储键：基于 userId 和 PDF 的 ID
+  // 获取存储键
   const getStorageKey = (user: User, pdfId: string) => {
     return user?.id ? `chat_session_${user.id}_${pdfId}` : null;
   };
 
-  // 初始化会话数据：从数据库加载指定用户的所有会话并写入 localStorage
+  // 初始化会话数据：从数据库加载所有会话并写入 localStorage
   const initializeSessions = async (user: User) => {
     if (!user?.id) return;
 
@@ -72,17 +73,15 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
       return;
     }
 
-    // 将每个会话数据存储到 localStorage
+    // 存储每个会话数据到 localStorage
     data?.forEach((session: any) => {
       const pdfId = session.pdf_id;
       if (pdfId) {
         const storageKey = getStorageKey(user, pdfId);
         if (storageKey) {
           const sessionData = {
-            userId: session.user_id,
-            pdfId,
             messages: session.messages,
-            lastUpdated: session.updated_at,
+            selectedModel: session.model,
           };
           localStorage.setItem(storageKey, JSON.stringify(sessionData));
         }
@@ -90,7 +89,7 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
     });
   };
 
-  // 保存会话到服务器和 localStorage，带延迟保存逻辑
+  // 保存会话到服务器和 localStorage
   const saveSession = (
     user: User,
     pdfId: string,
@@ -120,21 +119,17 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
         console.error("Error saving session:", error.message);
       } else if (storageKey) {
         const sessionData = {
-          userId: user.id,
-          pdfId,
           messages,
-          lastUpdated: new Date().toISOString(),
+          selectedModel: model,
         };
         localStorage.setItem(storageKey, JSON.stringify(sessionData));
       }
     };
 
-    // 如果已有的延迟保存定时器存在，则清除
     if (uniqueSaveTimeout) {
       clearTimeout(uniqueSaveTimeout);
     }
 
-    // 设置新的延迟保存定时器
     uniqueSaveTimeout = setTimeout(() => {
       performSave();
     }, 5000);
@@ -153,7 +148,6 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
       localStorage.removeItem(storageKey);
     }
 
-    // 清空服务器聊天数据
     saveSession(user, pdfId, model, []);
   };
 
