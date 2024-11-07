@@ -1,14 +1,16 @@
-'use client';
+"use client";
 
-import { useEffect } from 'react';
+import { useEffect } from "react";
 import { useModels } from "@/providers/ModelsProvider";
 import { usePdfs } from "@/providers/PdfsProvider";
+import { useChatSessions } from "@/providers/ChatSessionsProvider";
 import { ChatAIInput } from "./ChatAIInput";
 import { ChatAIInvalidChatPlaceholder } from "./ChatAIInvalidChatPlaceholder";
 import { ChatMessages } from "./ChatMessages";
 import { PiShootingStarThin } from "react-icons/pi";
 import { colors } from "@/lib/consts";
 import { useChat } from "@/providers/ChatProvider";
+import { useAuth } from "@/context/AuthContext";
 
 export const chatAIWindowGraphic = {
   size: 40,
@@ -17,6 +19,7 @@ export const chatAIWindowGraphic = {
 export const ChatAIWindow = () => {
   const { selectedPdf, setSelectedPdf } = usePdfs();
   const { selectedModel, setSelectedModel } = useModels();
+  const { initializeSessions, saveSession } = useChatSessions();
   const {
     messages,
     setMessages,
@@ -30,64 +33,65 @@ export const ChatAIWindow = () => {
     error,
     refreshChatId,
   } = useChat();
+  const { user, isUserLoaded } = useAuth();
 
   const isInvalidChat = !selectedPdf;
 
-  // 获取存储键：基于 PDF 的 ID
-  const getStorageKey = () => {
-    return selectedPdf ? `chat_${selectedPdf.id}` : null;
-  };
+  // 等待 user 加载完成
+  if (!isUserLoaded) return <p>Loading...</p>;
 
-  // 恢复 selectedPdf 和 selectedModel
+  const getStorageKey = () =>
+    selectedPdf && user ? `chat_session_${user.id}_${selectedPdf.id}` : null;
+
+  // 从服务器恢复会话数据并存入 localStorage
   useEffect(() => {
-    const savedPdf = localStorage.getItem('selected_pdf');
-    const savedModel = localStorage.getItem('selected_model');
-    
-    if (savedPdf) {
-      setSelectedPdf(JSON.parse(savedPdf));
+    if (user) {
+      initializeSessions(user); // 调用 initializeSessions 来恢复会话数据
     }
-    if (savedModel) {
-      setSelectedModel(JSON.parse(savedModel));
-    }
+  }, [user, initializeSessions]);
+
+  // 恢复 selectedPdf 和 selectedModel 从 localStorage
+  useEffect(() => {
+    const savedPdf = localStorage.getItem("selected_pdf");
+    const savedModel = localStorage.getItem("selected_model");
+
+    if (savedPdf) setSelectedPdf(JSON.parse(savedPdf));
+    if (savedModel) setSelectedModel(JSON.parse(savedModel));
   }, [setSelectedPdf, setSelectedModel]);
 
-  // 恢复本地存储的对话数据和模型
+  // 初始化会话数据，从服务器和 localStorage 恢复
   useEffect(() => {
     const storageKey = getStorageKey();
+
     if (storageKey) {
       const savedData = localStorage.getItem(storageKey);
       if (savedData) {
         const parsedData = JSON.parse(savedData);
-        if (parsedData.messages) {
-          setMessages(parsedData.messages); // 恢复对话
-        }
-        if (parsedData.selectedModel) {
-          setSelectedModel(parsedData.selectedModel); // 恢复模型
-        }
-      } else {
-        setMessages([]); // 如果没有对话，重置
+        if (parsedData.messages) setMessages(parsedData.messages);
+        if (parsedData.selectedModel)
+          setSelectedModel(parsedData.selectedModel);
       }
     }
   }, [selectedPdf, setMessages, setSelectedModel]);
 
-  // 保存对话、selectedPdf 和 selectedModel 到 localStorage
+  // 保存会话数据到服务器和 localStorage
   useEffect(() => {
     const storageKey = getStorageKey();
 
-    // 保存对话和模型到 localStorage
     if (storageKey) {
       const dataToSave = {
-        messages: messages,
-        selectedModel: selectedModel
+        messages,
+        selectedModel,
       };
-      localStorage.setItem(storageKey, JSON.stringify(dataToSave)); // 保存对话和模型
-    }
+      // 更新 localStorage
+      localStorage.setItem(storageKey, JSON.stringify(dataToSave));
 
-    // 保存 selectedPdf 到 localStorage
-    if (selectedPdf) {
-      localStorage.setItem('selected_pdf', JSON.stringify(selectedPdf)); // 保存 PDF
+      // 延迟保存到服务器
+      if (user && selectedPdf && selectedModel) {
+        saveSession(user, selectedPdf.id, selectedModel, messages);
+      }
     }
-  }, [messages, selectedPdf, selectedModel]);
+  }, [messages, selectedPdf, selectedModel, user, saveSession]);
 
   if (isInvalidChat) {
     return (

@@ -13,6 +13,8 @@ import {
 import { useModels } from "./ModelsProvider";
 import { usePdfs } from "./PdfsProvider";
 import { useSettings } from "./SettingsProvider";
+import { useAuth } from "@/context/AuthContext";
+import { useChatSessions } from "./ChatSessionsProvider";
 
 interface ChatContextProps extends UseChatHelpers {
   refreshChatId: () => void;
@@ -24,7 +26,7 @@ export const useChat = () => {
   const context = useContext(ChatContext);
 
   if (!context) {
-    throw new Error("useChat must be used within a ChatsProvider");
+    throw new Error("useChat must be used within a ChatProvider");
   }
 
   return context;
@@ -35,8 +37,10 @@ interface ChatProviderProps extends PropsWithChildren {}
 export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
   const { selectedPdf } = usePdfs();
   const { selectedModel } = useModels();
+  const { user } = useAuth();
   const { settings } = useSettings();
   const [id, setId] = useState(nanoid());
+  const { refreshSession } = useChatSessions();
 
   const chat = useVercelChat({
     id,
@@ -46,68 +50,31 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
       settings,
     },
   });
-  // 获取存储键：基于 PDF 的 ID
+
+  // 获取存储键：基于 userId 和 PDF 的 ID
   const getStorageKey = () => {
-    return selectedPdf ? `chat_${selectedPdf.id}` : null;
+    if (user?.id && selectedPdf) {
+      return `chat_session_${user.id}_${selectedPdf.id}`;
+    }
+    return null;
   };
 
   // 刷新 chatId 并清空当前对话记录
   const refreshChatId = () => {
+    // debugger;
     const storageKey = getStorageKey();
-
     if (storageKey) {
       // 清空与当前 PDF 关联的对话记录
       localStorage.removeItem(storageKey);
+
+      if (selectedPdf?.id) {
+        refreshSession(user, selectedPdf.id, selectedModel);
+      }
     }
 
     // 更新 chatId
-    setId((prevId) => {
-      let newId = nanoid();
-
-      while (newId === prevId) {
-        newId = nanoid(); // 确保新 ID 和之前不同
-      }
-
-      return newId;
-    });
+    setId(nanoid()); // 每次调用都生成一个新 ID
   };
-
-  // const refreshChatId = () => {
-  //   setId((prevId) => {
-  //     const savedPdf = localStorage.getItem("selected_pdf");
-  //     const savedModel = localStorage.getItem("selected_model");
-
-  //     if (savedPdf && savedModel) {
-  //       const selectedPdf = JSON.parse(savedPdf);
-  //       const selectedModel = JSON.parse(savedModel);
-
-  //       if (selectedPdf?.id && selectedModel?.key) {
-  //         // 获取存储键：基于 PDF 和 Model 的组合
-  //         const getStorageKey = () => {
-  //           return selectedPdf && selectedModel
-  //             ? `chat_${selectedPdf.id}_${selectedModel.key}`
-  //             : null;
-  //         };
-
-  //         // 清空当前对话记录
-  //         const storageKey = getStorageKey();
-
-  //         if (storageKey) {
-  //           // 清空对话记录
-  //           localStorage.removeItem(storageKey);
-  //         }
-  //       }
-  //     }
-
-  //     let newId = nanoid();
-
-  //     while (newId === prevId) {
-  //       newId = nanoid();
-  //     }
-
-  //     return newId;
-  //   });
-  // };
 
   const value = useMemo(
     () => ({
@@ -117,5 +84,5 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
     [chat, refreshChatId]
   );
 
-  return <ChatContext.Provider value={value}> {children}</ChatContext.Provider>;
+  return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;
 };

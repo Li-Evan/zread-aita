@@ -62,6 +62,8 @@ export const POST = async (request: NextRequest) => {
   const documents = (await Promise.all(pdfTextRequests)).flat();
 
   const embeddingStatus = await vectoreStore.addDocuments(documents);
-
+  console.log("Embedding status:", embeddingStatus);
+  console.log("Documents saved:", documents);
+  
   return NextResponse.json({ message: embeddingStatus });
 };

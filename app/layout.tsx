@@ -8,14 +8,16 @@ import { Navbar } from "../components/common/navbar";
 import "./globals.css";
 import { Toaster } from "@/components/ui/sonner";
 import { ChatProvider } from "@/providers/ChatProvider";
+import { ChatSessionsProvider } from "@/providers/ChatSessionsProvider";
 import { Analytics } from "@vercel/analytics/react";
 import { getAllFilesWithinBucket } from "@/db/storage/helpers";
 import { Pdf } from "@/types";
 import { Header } from "@/components/ui/header";
-import { Button, buttonVariants } from '@/components/ui/button'
-import Link from 'next/link'
-import { FaWandMagicSparkles, FaArrowRightToBracket } from 'react-icons/fa6'
-import { AuthProvider } from '@/context/AuthContext'; // 导入 AuthProvider
+import { Button, buttonVariants } from "@/components/ui/button";
+import Link from "next/link";
+import { FaWandMagicSparkles, FaArrowRightToBracket } from "react-icons/fa6";
+import { AuthProvider } from "@/context/AuthContext"; // 导入 AuthProvider
+
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
@@ -33,7 +35,9 @@ export default async function RootLayout({
   return (
     <html lang="en">
       <body className={inter.className}>
-        <AuthProvider> {/* 包裹整个应用 */}
+        <AuthProvider>
+          {" "}
+          {/* 包裹整个应用 */}
           <ThemeProvider
             attribute="class"
             defaultTheme="system"
@@ -43,10 +47,12 @@ export default async function RootLayout({
             <SettingsProvider>
               <PdfsProvider initialPdfs={pdfs}>
                 <ModelsProvider>
-                  <ChatProvider>
-                    <Navbar />
-                    {children}
-                  </ChatProvider>
+                  <ChatSessionsProvider>
+                    <ChatProvider>
+                      <Navbar />
+                      {children}
+                    </ChatProvider>
+                  </ChatSessionsProvider>
                 </ModelsProvider>
               </PdfsProvider>
             </SettingsProvider>

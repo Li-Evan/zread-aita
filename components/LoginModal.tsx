@@ -27,7 +27,7 @@ export default function LoginModal({
         // 登录成功，缓存用户信息
         const user = response.data.user;
 
-        if (user) {
+        if (user && user.id) { // 确保 user 包含 id 字段
           localStorage.setItem("user", JSON.stringify(user)); // 缓存到 localStorage
 
           setUser(user); // 更新全局用户状态

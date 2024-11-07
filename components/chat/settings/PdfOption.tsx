@@ -5,11 +5,13 @@ import { cn } from "@/lib/utils";
 import { useChat } from "@/providers/ChatProvider";
 import { useModels } from "@/providers/ModelsProvider";
 import { usePdfs } from "@/providers/PdfsProvider";
+import { useChatSessions } from "@/providers/ChatSessionsProvider";
 import { useSettings } from "@/providers/SettingsProvider";
 import { Pdf } from "@/types";
 import React, { FC, useState } from "react";
 import { MdDownloading, MdOutlineDelete } from "react-icons/md";
 import { toast } from "@/components/ui/sonner";
+import { useAuth } from "@/context/AuthContext";
 
 export interface PdfOptionInterface {
   pdf: Pdf;
@@ -21,15 +23,21 @@ export const pdfOptionGraphic = {
 
 export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   const { refreshPdfs, selectedPdf, setSelectedPdf } = usePdfs();
-
+  const { selectedModel, setSelectedModel } = useModels();
+  const { refreshSession } = useChatSessions();
   const { refreshChatId } = useChat();
+  const { user } = useAuth(); 
 
   const [isDeleting, setIsDeleting] = useState(false);
 
   const onClickDelete = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    // debugger;
     event.stopPropagation();
+
     if (selectedPdf?.id === pdf.id) {
-      refreshChatId();
+      // 删除当前对话的文档
+      // refreshChatId();
+      refreshSession(user, pdf.id, selectedModel);
     }
     setIsDeleting(true);
     const response = await deleteFileFromBucket([pdf.name]);
