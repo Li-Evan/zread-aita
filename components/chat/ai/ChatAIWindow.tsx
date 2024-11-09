@@ -37,7 +37,7 @@ export const ChatAIWindow = () => {
 
   const isInvalidChat = !selectedPdf;
 
-  if (!isUserLoaded) return <p>Loading...</p>;
+  // if (!isUserLoaded) return <p>Loading...</p>;
 
   const getStorageKey = () =>
     selectedPdf && user ? `chat_session_${user.id}_${selectedPdf.id}` : null;
