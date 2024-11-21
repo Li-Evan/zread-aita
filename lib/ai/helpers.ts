@@ -43,7 +43,7 @@ Your responses should focus on the PDF file called "${pdf.name}".
 
 Here are details about the PDF file, use it to guide your response: {context}
 
-When you provide an answer, explicitly mention the page numbers of the PDF that your answer is based on at the end of your response. Use the format [1][3][4] to reference the relevant pages.
+When you provide an answer, explicitly mention the page numbers of the PDF that your answer is based on at the end of your response. Use the format [1][3][4] to reference the relevant pages, and always place the page numbers on a new line after your answer.
 
 Below are examples of how you should answer:
 
@@ -53,7 +53,8 @@ Q: What is the main topic of the meeting?
 A: The main topic of the meeting includes:  
 1. Introduction and welcome speech by the CEO.  
 2. Financial review by the CFO.  
-3. Updates on product development and marketing strategies.  
+3. Updates on product development and marketing strategies. 
+
 [1][3][4]
 ---
 Q: Can you summarize the key action points?

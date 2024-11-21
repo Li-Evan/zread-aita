@@ -19,16 +19,86 @@ export const chatMessageGraphic = {
 };
 
 // Helper function to parse content and replace page references with links
+// const parseContentWithLinks = (content: string) => {
+//   const pageLinkRegex = /\[(\d+)\]/g; // Match patterns like [1], [3]
+//   return content.split(pageLinkRegex).map((part, index) => {
+//     if (index % 2 === 1) {
+//       // This is a page number match
+//       const pageNum = part;
+//       return (
+//         <a
+//           key={`page-link-${index}`}
+//           href={`#page-${pageNum}`} // Update with your actual PDF navigation logic
+//           className="text-blue-500 hover:underline"
+//         >
+//           [{pageNum}]
+//         </a>
+//       );
+//     }
+//     return part; // Regular text
+//   });
+// };
 const parseContentWithLinks = (content: string) => {
   const pageLinkRegex = /\[(\d+)\]/g; // Match patterns like [1], [3]
+
+  const scrollToPage = (pageNum: number) => {
+    console.log(`Attempting to scroll to page: ${pageNum}`);
+
+    // Select all containers
+    const pageContainers = document.querySelectorAll(
+      ".rpv-core__inner-page-container"
+    );
+
+    if (pageNum > 0 && pageNum <= pageContainers.length) {
+      // Get the parent container
+      const parentContainer = pageContainers[pageNum - 1];
+
+      console.log(
+        `Found parent container for page ${pageNum}:`,
+        parentContainer
+      );
+
+      if (parentContainer) {
+        // Get the actual page content with dimensions
+        const targetPage = parentContainer.querySelector(".rpv-core__inner-page");
+
+        if (targetPage) {
+          console.log(
+            `Found target page with dimensions:`,
+            {
+              width: (targetPage as any).offsetWidth,
+              height: (targetPage as any).offsetHeight,
+              element: targetPage,
+            }
+          );
+
+          // Scroll to the target page smoothly
+          targetPage.scrollIntoView({ behavior: "smooth", block: "start" });
+        } else {
+          console.warn(`Target page for page ${pageNum} not found inside container.`);
+        }
+      } else {
+        console.warn(`Parent container for page ${pageNum} not found.`);
+      }
+    } else {
+      console.warn(
+        `Page number ${pageNum} is out of range. Total pages: ${pageContainers.length}`
+      );
+    }
+  };
+
   return content.split(pageLinkRegex).map((part, index) => {
     if (index % 2 === 1) {
       // This is a page number match
-      const pageNum = part;
+      const pageNum = parseInt(part, 10);
       return (
         <a
           key={`page-link-${index}`}
-          href={`#page-${pageNum}`} // Update with your actual PDF navigation logic
+          href="#"
+          onClick={(e) => {
+            e.preventDefault(); // Prevent default anchor behavior
+            scrollToPage(pageNum); // Call the scroll function
+          }}
           className="text-blue-500 hover:underline"
         >
           [{pageNum}]
@@ -38,6 +108,8 @@ const parseContentWithLinks = (content: string) => {
     return part; // Regular text
   });
 };
+
+
 
 export const ChatMessage: FC<ChatMessageProps> = ({
   message,
