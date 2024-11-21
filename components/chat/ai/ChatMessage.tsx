@@ -18,6 +18,27 @@ export const chatMessageGraphic = {
   size: 20,
 };
 
+// Helper function to parse content and replace page references with links
+const parseContentWithLinks = (content: string) => {
+  const pageLinkRegex = /\[(\d+)\]/g; // Match patterns like [1], [3]
+  return content.split(pageLinkRegex).map((part, index) => {
+    if (index % 2 === 1) {
+      // This is a page number match
+      const pageNum = part;
+      return (
+        <a
+          key={`page-link-${index}`}
+          href={`#page-${pageNum}`} // Update with your actual PDF navigation logic
+          className="text-blue-500 hover:underline"
+        >
+          [{pageNum}]
+        </a>
+      );
+    }
+    return part; // Regular text
+  });
+};
+
 export const ChatMessage: FC<ChatMessageProps> = ({
   message,
   isLoading,
@@ -53,7 +74,12 @@ export const ChatMessage: FC<ChatMessageProps> = ({
             )}
             components={{
               p({ children }) {
-                return <p className="mb-2 last:mb-0">{children}</p>;
+                // Parse content and replace page references with links
+                return (
+                  <p className="mb-2 last:mb-0">
+                    {parseContentWithLinks(children as string)}
+                  </p>
+                );
               },
             }}
           >
