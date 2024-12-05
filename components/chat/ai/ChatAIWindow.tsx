@@ -37,8 +37,6 @@ export const ChatAIWindow = () => {
 
   const isInvalidChat = !selectedPdf;
 
-  // if (!isUserLoaded) return <p>Loading...</p>;
-
   const getStorageKey = () =>
     selectedPdf && user ? `chat_session_${user.id}_${selectedPdf.id}` : null;
 
@@ -67,7 +65,8 @@ export const ChatAIWindow = () => {
       if (savedData) {
         const parsedData = JSON.parse(savedData);
         if (parsedData.messages) setMessages(parsedData.messages);
-        if (parsedData.selectedModel) setSelectedModel(parsedData.selectedModel);
+        if (parsedData.selectedModel)
+          setSelectedModel(parsedData.selectedModel);
       }
     }
   }, [selectedPdf, setMessages, setSelectedModel]);
@@ -99,6 +98,28 @@ export const ChatAIWindow = () => {
     );
   }
 
+  // Function to handle question click and send the selected question to the chat
+  // const handleQuestionClick = (question: string) => {
+  //   setInput(question);
+  //   handleSubmit();
+  // };
+
+  const handleQuestionClick = (question: string) => {
+    setInput(question);
+
+    setTimeout(function () {
+      // Create a synthetic form submission event if handleSubmit expects one
+      // const syntheticEvent = {
+      //   preventDefault: () => {}, // Stub preventDefault to avoid errors
+      // } as React.FormEvent<HTMLFormElement>;
+      // handleSubmit(syntheticEvent);
+      let sendBtn = document.querySelector(".send") as any;
+      if (sendBtn) {
+        sendBtn.click();
+      }
+    }, 500);
+  };
+
   return (
     <div className="w-full h-[calc(100%-65px)] relative flex flex-col overflow-auto">
       {messages.length > 0 ? (
@@ -109,7 +130,28 @@ export const ChatAIWindow = () => {
             color={colors.primary}
             size={chatAIWindowGraphic.size}
           />
-          <span className="text-sm">Send a message and start chatting!</span>
+          {selectedPdf &&
+          selectedPdf.question &&
+          selectedPdf.question.length > 0 ? (
+            <div className="text-center space-y-2">
+              <span className="text-sm text-gray-600">
+                Choose a question to ask:
+              </span>
+              <div className="space-y-1">
+                {selectedPdf.question.map((question, index) => (
+                  <button
+                    key={index}
+                    className="text-blue-500 hover:underline"
+                    onClick={() => handleQuestionClick(question)}
+                  >
+                    {question}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <span className="text-sm">Send a message and start chatting!</span>
+          )}
         </div>
       )}
       <ChatAIInput

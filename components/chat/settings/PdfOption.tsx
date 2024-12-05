@@ -12,6 +12,8 @@ import React, { FC, useState } from "react";
 import { MdDownloading, MdOutlineDelete } from "react-icons/md";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
+import { listPdfsQuestions } from "@/lib/api/embed";
+import axios from "axios";
 
 export interface PdfOptionInterface {
   pdf: Pdf;
@@ -54,9 +56,33 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
     await refreshPdfs();
   };
 
-  const onClickOption = (event: React.MouseEvent<HTMLDivElement>) => {
+  const onClickOption = async (event: React.MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
+    if(!pdf.question)
+    {
+      //
+
+      // const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
+
+      
+      // const response = await listPdfsQuestions(pdf.id);
+      // console.log("embdding response", response)
+      // if (response.status !== 200) {
+      //   toast("Failed to embed PDFs", {
+      //     description: response.data.error,
+      //   });
+      // }
+      try {
+        const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
+        console.log("questions", response.data?.data);
+        pdf.question = response.data?.data;
+      } catch (err) {
+        // setError("Invalid username or password");
+      }
+
+    }
     setSelectedPdf(pdf);
+    console.log("selected", pdf);
   };
 
   return (

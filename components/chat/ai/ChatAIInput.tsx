@@ -131,7 +131,7 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
               <Button
                 onClick={onClickStop}
                 variant="outline"
-                className="rounded-lg text-xs py-0 max-h-8 flex space-x-2"
+                className="reset rounded-lg text-xs py-0 max-h-8 flex space-x-2"
               >
                 <span>Stop</span>
                 <FaRegStopCircle size={chatAIInputGraphic.size} />
@@ -139,7 +139,7 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
             )}
             <Button
               disabled={isDisabled}
-              className="rounded-lg text-xs py-0 max-h-8 flex space-x-2"
+              className="send rounded-lg text-xs py-0 max-h-8 flex space-x-2"
             >
               <span>Send</span>
               {isLoading ? (
