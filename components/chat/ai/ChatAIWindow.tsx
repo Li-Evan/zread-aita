@@ -98,27 +98,72 @@ export const ChatAIWindow = () => {
     );
   }
 
-  // Function to handle question click and send the selected question to the chat
-  // const handleQuestionClick = (question: string) => {
-  //   setInput(question);
-  //   handleSubmit();
-  // };
-
   const handleQuestionClick = (question: string) => {
     setInput(question);
 
     setTimeout(function () {
-      // Create a synthetic form submission event if handleSubmit expects one
-      // const syntheticEvent = {
-      //   preventDefault: () => {}, // Stub preventDefault to avoid errors
-      // } as React.FormEvent<HTMLFormElement>;
-      // handleSubmit(syntheticEvent);
       let sendBtn = document.querySelector(".send") as any;
       if (sendBtn) {
         sendBtn.click();
       }
     }, 500);
   };
+
+  // 检查是否有选中的文本并获取内容
+  function getSelectedText() {
+    const selection = window.getSelection();
+    if (selection && selection.rangeCount > 0) {
+      const selectedText = selection.toString();
+      if (selectedText) {
+        console.log("选中的文本:", selectedText);
+        return selectedText;
+      } else {
+        console.log("没有选中的文本");
+        return null;
+      }
+    } else {
+      console.log("没有选中的文本");
+      return null;
+    }
+  }
+
+  // 取消系统自带的选中搜索（屏蔽右键菜单）
+  document.addEventListener("contextmenu", (event) => {
+    event.preventDefault(); // 阻止默认右键菜单行为
+  });
+
+  // 限制选中文本功能只在 class="rpv-core__text-layer" 内生效
+  document.addEventListener("mouseup", (event) => {
+    // 检查是否点击在指定 class 的元素内
+    const targetElement = (event?.target as any).closest(".rpv-core__text-layer");
+    if (targetElement) {
+      // 获取选中文本
+      const selectedText = getSelectedText();
+      if (selectedText) {
+        // 在控制台输出选中的文本
+        console.log(`你选中了: ${selectedText}`);
+
+        // 取消选中文本
+        const selection = window.getSelection();
+
+        // 使用 setMessages 直接更新 messages，不触发 AI 生成响应
+        setMessages((prevMessages) => [
+          ...prevMessages,
+          {
+            role: 'assistant',
+            content: selectedText
+          }
+        ]);
+
+        // append({
+        //   role: 'assistant',
+        //   content: selectedText
+        // })
+
+        selection?.removeAllRanges(); // 取消选中的文本
+      }
+    }
+  });
 
   return (
     <div className="w-full h-[calc(100%-65px)] relative flex flex-col overflow-auto">
