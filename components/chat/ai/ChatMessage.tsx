@@ -87,26 +87,32 @@ const parseContentWithLinks = (content: string) => {
     }
   };
 
+  const uniquePages = new Set<number>(); // To track unique page numbers
+
   return content.split(pageLinkRegex).map((part, index) => {
     if (index % 2 === 1) {
       // This is a page number match
       const pageNum = parseInt(part, 10);
-      return (
-        <a
-          key={`page-link-${index}`}
-          href="#"
-          onClick={(e) => {
-            e.preventDefault(); // Prevent default anchor behavior
-            scrollToPage(pageNum); // Call the scroll function
-          }}
-          className="text-blue-500 hover:underline"
-        >
-          [{pageNum}]
-        </a>
-      );
+      if (!uniquePages.has(pageNum)) {
+        uniquePages.add(pageNum); // Add to the set of seen pages
+
+        return (
+          <a
+            key={`page-link-${index}`}
+            href="#"
+            onClick={(e) => {
+              e.preventDefault(); // Prevent default anchor behavior
+              scrollToPage(pageNum); // Call the scroll function
+            }}
+            className="text-blue-500 hover:underline"
+          >
+            [{pageNum}]
+          </a>
+        );
+      }
     }
     return part; // Regular text
-  });
+  }).filter(Boolean); // Remove any `null` entries from the array
 };
 
 
