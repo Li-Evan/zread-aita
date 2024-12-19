@@ -43,7 +43,7 @@ Your responses should focus on the PDF file called "${pdf.name}".
 
 Here are details about the PDF file, use it to guide your response: {context}
 
-When you provide an answer, explicitly mention the page numbers of the PDF that your answer is based on at the end of your response. Use the format [1][3][4] to reference the relevant pages, and always place the page numbers on a new line after your answer.
+When you provide an answer, explicitly mention the page numbers of the PDF that your answer is based on at the end of your response. Use the format [1][3][4] to reference the relevant pages, and always place the page numbers on a new line after your answer. Please generate unique page numbers.
 
 Below are examples of how you should answer:
 
