@@ -147,13 +147,22 @@ export const ChatAIWindow = () => {
         const selection = window.getSelection();
 
         // 使用 setMessages 直接更新 messages，不触发 AI 生成响应
+        // setMessages((prevMessages:any) => [
+        //   ...prevMessages,
+        //   {
+        //     role: 'assistant',
+        //     content: selectedText
+        //   }
+        // ]);
+
         setMessages((prevMessages) => [
-          ...prevMessages,
+          ...(Array.isArray(prevMessages) ? prevMessages : []),
           {
             role: 'assistant',
-            content: selectedText
-          }
+            content: selectedText,
+          },
         ]);
+        
 
         // append({
         //   role: 'assistant',
