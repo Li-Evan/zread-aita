@@ -54,7 +54,7 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       setInput("");
-      debugger;
+      // debugger;
       await append({
         content: input,
         role: "user",
