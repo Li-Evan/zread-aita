@@ -16,6 +16,17 @@ export const chatAIWindowGraphic = {
   size: 40,
 };
 
+export interface Reference {
+  id: string; // 唯一标识符
+  text: string; // 选中的文本
+  page: string | null; // 页面编号，可能为空
+  top: number; // 选中区域的顶部位置
+  left: number; // 选中区域的左侧位置
+  width: number; // 选中区域的宽度
+  height: number; // 选中区域的高度
+}
+
+
 export const ChatAIWindow = () => {
   const { selectedPdf, setSelectedPdf } = usePdfs();
   const { selectedModel, setSelectedModel } = useModels();
@@ -35,12 +46,12 @@ export const ChatAIWindow = () => {
   } = useChat();
   const { user, isUserLoaded } = useAuth();
 
-  const [references, setReferences] = useState<string[]>([]);
+  const [references, setReferences] = useState<Reference[]>([]);
 
   // function addReference(reference: string) {
   //   setReferences((prevReferences: string[]) => [...prevReferences, reference]);
   // }
-  function addReference(reference: string) {
+  function addReference(reference: Reference) {
     setReferences((prevReferences) => [...(prevReferences || []), reference]);
   }
   function clearReferences() {
@@ -106,6 +117,7 @@ export const ChatAIWindow = () => {
       <ChatAIInvalidChatPlaceholder
         isMissingModel={!selectedModel}
         isMissingPdf={!selectedPdf}
+        role={user?.role || 'guest'}
       />
     );
   }
@@ -139,7 +151,7 @@ export const ChatAIWindow = () => {
   //   }
   // }
 
-  function getSelectionInfo() {
+  function getSelectionInfo(): Reference | null {
     const selection = window.getSelection();
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
@@ -147,68 +159,93 @@ export const ChatAIWindow = () => {
   
       if (selectedText) {
         const rect = range.getBoundingClientRect();
-        // const pageElement = (range.commonAncestorContainer as HTMLElement)?.closest(".page");
-        let pageElement: any = range.commonAncestorContainer;
-        let rt = {
-          id: Math.random().toString(36).substring(2, 9), // 唯一标识
+        const pageElement: any = (range.commonAncestorContainer as HTMLElement)?.closest(
+          ".rpv-core__inner-page"
+        );
+  
+        return {
+          id: Math.random().toString(36).substring(2, 9), // 唯一标识符
           text: selectedText,
-          // page: pageElement?.dataset.pageNumber || null,
-          page: pageElement.getAttribute("data-testid").split('-')[2],
-          top: rect.top,
-          left: rect.left,
-          width: rect.width,
-          height: rect.height,
+          page: pageElement?.getAttribute("aria-label") || null, // 获取页面编号
+          top: rect.top - pageElement?.getBoundingClientRect().top || 0, // 相对于页面的顶部位置
+          left: rect.left - pageElement?.getBoundingClientRect().left || 0, // 相对于页面的左侧位置
+          width: rect.width, // 选中区域的宽度
+          height: rect.height, // 选中区域的高度
         };
-        console.log('selectionInfo', rt);
-        return rt;
       }
     }
-    console.log("没有选中的文本");
     return null;
   }
   
-  function highlightSelection(ref) {
-    const pageElement = document.querySelector(`.page[data-page-number="${ref.page}"]`);
+  function highlightSelection(ref: Reference) {
+    const pageElement = document.querySelector(
+      `.rpv-core__inner-page[aria-label="${ref.page}"]`
+    ) as HTMLElement;
+  
     if (pageElement) {
       const highlightDiv = document.createElement("div");
       highlightDiv.style.position = "absolute";
       highlightDiv.style.top = `${ref.top}px`;
-      highlightDiv.style.left = `${ref.left}px`;
+      highlightDiv.style.left = `${ref.left - 20}px`;
       highlightDiv.style.width = `${ref.width}px`;
       highlightDiv.style.height = `${ref.height}px`;
       highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.5)"; // 半透明黄色
       highlightDiv.style.zIndex = "1000";
-      highlightDiv.style.pointerEvents = "none"; // 防止影响用户操作
-      highlightDiv.className = "highlight-layer";
+      highlightDiv.style.pointerEvents = "none"; // 防止干扰用户操作
+      highlightDiv.className = "pdf-highlight-layer";
   
-      // 将高亮层添加到页面容器
-      pageElement.appendChild(highlightDiv);
+      // 添加高亮到页面
+      const textLayer = pageElement.querySelector(".rpv-core__text-layer");
+      textLayer?.appendChild(highlightDiv);
   
-      // 自动移除高亮（可选）
+      // 可选：设置自动移除
       setTimeout(() => {
-        pageElement.removeChild(highlightDiv);
+        textLayer?.removeChild(highlightDiv);
       }, 3000); // 3 秒后移除
     }
   }
   
-  function scrollToReference(ref) {
-    const pageElement = document.querySelector(`.page[data-page-number="${ref.page}"]`);
-    if (pageElement) {
-      const parentElement = pageElement.closest(".pdf-container"); // PDF 容器
-      const scrollTop = pageElement.offsetTop + ref.top - 50; // 偏移量
+  // function scrollToReference(ref: Reference) {
+  //   const pageElement = document.querySelector(
+  //     `.rpv-core__inner-page[aria-label="${ref.page}"]`
+  //   ) as HTMLElement;
   
-      if (parentElement) {
-        parentElement.scrollTo({
-          top: scrollTop,
+  //   if (pageElement) {
+  //     const pdfContainer = pageElement.closest(".rpv-core__viewer");
+  //     if (pdfContainer) {
+  //       pdfContainer.scrollTo({
+  //         top: pageElement.offsetTop,
+  //         behavior: "smooth",
+  //       });
+  
+  //       // 高亮选中文本
+  //       highlightSelection(ref);
+  //     }
+  //   }
+  // }
+  function scrollToReference(ref: Reference) {
+    const pageElement = document.querySelector(
+      `.rpv-core__inner-page[aria-label="${ref.page}"]`
+    ) as HTMLElement;
+  
+    if (pageElement) {
+      const pdfContainer = pageElement.closest(".rpv-core__inner-container");
+      if (pdfContainer) {
+        pdfContainer.scrollTo({
+          top: pageElement.offsetTop,
           behavior: "smooth",
         });
-  
-        // 高亮选中部分
-        highlightSelection(ref);
+      } else {
+        console.warn("PDF container not found.");
       }
+    } else {
+      console.warn("Page element not found.");
     }
   }
   
+  (window as any).highlightSelection = highlightSelection;
+  (window as any).scrollToReference = scrollToReference;
+
   // 取消系统自带的选中搜索（屏蔽右键菜单）
   document.addEventListener("contextmenu", (event) => {
     event.preventDefault(); // 阻止默认右键菜单行为
@@ -240,8 +277,8 @@ export const ChatAIWindow = () => {
         // ]);
 
 
-        addReference(selectedText);
-        // addReference(selectedInfo);
+        // addReference(selectedText);
+        addReference(selectedInfo);
         selection?.removeAllRanges();
 
         // setMessages((prevMessages) => [

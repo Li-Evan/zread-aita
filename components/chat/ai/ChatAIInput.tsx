@@ -6,6 +6,7 @@ import { AiOutlineLoading } from "react-icons/ai";
 import { FaRegStopCircle } from "react-icons/fa";
 import { MdOutlineError } from "react-icons/md";
 import { BiReset } from "react-icons/bi";
+import { Reference } from "./ChatAIWindow";
 
 interface ChatAIInputProps {
   handleSubmit: (
@@ -28,10 +29,10 @@ interface ChatAIInputProps {
   error?: Error;
   resetChat: () => void;
   // 新增的引用相关属性
-  references: string[]; // 当前引用内容
-  setReferences: (references: string[]) => void; // 更新引用内容
+  references: Reference[]; // 当前引用内容
+  setReferences: (references: Reference[]) => void; // 更新引用内容
   clearReferences: () => void;
-  addReference?: (reference: string) => void; // 添加单个引用
+  addReference?: (reference: Reference) => void; // 添加单个引用
   removeReference?: (index: number) => void; // 移除单个引用
 }
 
@@ -55,7 +56,7 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
   removeReference,
 }) => {
   // 提供默认的 `addReference` 和 `removeReference` 实现
-  const handleAddReference = (reference: string) => {
+  const handleAddReference = (reference: Reference) => {
     setReferences([...references, reference]);
   };
 
@@ -80,10 +81,10 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
       try {
         // 提交消息，包括 references 数据
         await append({
-          content: input + '|||' + JSON.stringify(currentReferences),
+          content: input + "|||" + JSON.stringify(currentReferences),
           role: "user",
         });
-  
+
         // 清空 references
         clearReferences();
       } catch (error) {
@@ -125,14 +126,23 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
             <div className="mb-2 w-full">
               {(references || []).map((ref, index) => (
                 <div
-                  key={index}
+                  key={ref.id}
                   className="flex justify-between items-center bg-gray-100 p-2 mb-1 rounded-md shadow-md"
                 >
-                  <span className="text-sm text-gray-700">{ref}</span>
+                  <span
+                    className="text-sm text-gray-700 cursor-pointer hover:underline"
+                    onClick={() => (window as any).scrollToReference(ref)}
+                  >
+                    {ref.text}
+                  </span>
                   <button
                     type="button"
                     className="text-red-500"
-                    onClick={() => (removeReference ? removeReference(index) : handleRemoveReference(index))}
+                    onClick={() =>
+                      removeReference
+                        ? removeReference(index)
+                        : handleRemoveReference(index)
+                    }
                   >
                     &times;
                   </button>

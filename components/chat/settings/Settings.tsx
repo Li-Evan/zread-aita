@@ -4,9 +4,11 @@ import { useSettings } from "@/providers/SettingsProvider";
 import { ModelSettings } from "./ModelSettings";
 import { PdfSettings } from "./PdfSettings";
 import { SettingsToggle } from "./SettingsToggle";
+import { useAuth } from '@/context/AuthContext'; // 导入 useAuth
 
 export const Settings = () => {
   const { isExpanded } = useSettings();
+  const { user } = useAuth(); // 获取当前用户信息
 
   return (
     <div
@@ -17,7 +19,7 @@ export const Settings = () => {
         <SettingsToggle />
         {isExpanded && (
           <>
-            <ModelSettings />
+            {user?.role == 'teacher' && <ModelSettings />}
             <PdfSettings />
           </>
         )}
