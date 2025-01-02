@@ -161,7 +161,7 @@ export const ChatMessage: FC<ChatMessageProps> = ({
               },
             }}
           >
-            {message.content}
+            {message.content.split("|||")[0]}
           </Markdown>
         </div>
       </div>
