@@ -7,6 +7,7 @@ import { FaPlus } from "react-icons/fa6";
 import Link from "next/link";
 import { useWindowWidth } from "@react-hook/window-size";
 import { SettingsMobile } from "@/components/chat/settings/SettingsMobile";
+import { useAuth } from "@/context/AuthContext"; // 导入 useAuth
 
 export const logoGraphicSize = 22;
 
@@ -17,7 +18,13 @@ export const logoGraphic = {
 
 export const Logo = () => {
   const width = useWindowWidth();
+  const { user } = useAuth(); // 获取当前用户信息
 
+  let course_name = user?.courses?.[0]?.course_name;
+  let product_name = "HKBU AI TA";
+  if (course_name) {
+    product_name = `${product_name}(${course_name})`;
+  }
   const isMobile = width < 750;
 
   return (
@@ -31,7 +38,7 @@ export const Logo = () => {
         </div>
         <div className="flex space-x-2 text-sm md:text-md items-center">
           <span className="inline-block text-gray-600">/</span>
-          <span className="font-bold inline-block">HKBU AI TA</span>
+          <span className="font-bold inline-block">{product_name}</span>
           {isMobile && <SettingsMobile />}
         </div>
       </div>

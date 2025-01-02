@@ -7,6 +7,10 @@ export type User = {
   id: number;
   username: string;
   role: string;
+  courses: {
+    course_id: number;
+    course_name: string;
+  }[]
 } | null;
 
 const AuthContext = createContext<{
