@@ -27,6 +27,12 @@ interface ChatAIInputProps {
   stop: () => void;
   error?: Error;
   resetChat: () => void;
+  // 新增的引用相关属性
+  references: string[]; // 当前引用内容
+  setReferences: (references: string[]) => void; // 更新引用内容
+  clearReferences: () => void;
+  addReference?: (reference: string) => void; // 添加单个引用
+  removeReference?: (index: number) => void; // 移除单个引用
 }
 
 const chatAIInputGraphic = {
@@ -42,7 +48,21 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
   isLoading,
   error,
   resetChat,
+  references = [],
+  setReferences,
+  clearReferences,
+  addReference,
+  removeReference,
 }) => {
+  // 提供默认的 `addReference` 和 `removeReference` 实现
+  const handleAddReference = (reference: string) => {
+    setReferences([...references, reference]);
+  };
+
+  const handleRemoveReference = (index: number) => {
+    setReferences(references.filter((_, i) => i !== index));
+  };
+
   const onKeyPress = async (
     event: React.KeyboardEvent<HTMLTextAreaElement>
   ) => {
@@ -53,12 +73,22 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
 
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
+
+      const currentReferences = [...references]; // 备份当前 references
       setInput("");
       // debugger;
-      await append({
-        content: input,
-        role: "user",
-      });
+      try {
+        // 提交消息，包括 references 数据
+        await append({
+          content: input + '|||' + JSON.stringify(currentReferences),
+          role: "user",
+        });
+  
+        // 清空 references
+        clearReferences();
+      } catch (error) {
+        console.error("Error appending message:", error);
+      }
     }
   };
 
@@ -90,6 +120,27 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
           className="relative flex items-center max-w-2xl mx-auto flex-col"
           onSubmit={onSubmit}
         >
+          {/* References display */}
+          {references.length > 0 && (
+            <div className="mb-2 w-full">
+              {(references || []).map((ref, index) => (
+                <div
+                  key={index}
+                  className="flex justify-between items-center bg-gray-100 p-2 mb-1 rounded-md shadow-md"
+                >
+                  <span className="text-sm text-gray-700">{ref}</span>
+                  <button
+                    type="button"
+                    className="text-red-500"
+                    onClick={() => (removeReference ? removeReference(index) : handleRemoveReference(index))}
+                  >
+                    &times;
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           {isLoading && (
             <div className="flex bg-primary space-x-2 text-xs px-3 py-2 rounded-md text-white">
               <span>Generating</span>

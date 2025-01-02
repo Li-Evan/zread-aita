@@ -12,6 +12,7 @@ import {
   getChatModel,
 } from "@/lib/ai/helpers";
 import { Model, Pdf, Settings } from "@/types";
+import { Modal } from "@react-pdf-viewer/core";
 
 export const runtime = "edge";
 
@@ -20,7 +21,15 @@ export async function POST(req: Request) {
 
   const { stream, handlers } = LangChainStream();
 
-  const submittedModel = model as Model;
+  let submittedModel = model as Model;
+
+  if (!submittedModel?.key) {
+    submittedModel = {
+      key: "gpt-3.5-turbo",
+      name: "gpt-3.5",
+      provider: "OpenAI"
+    }
+  }
 
   const submittedSettings = settings as Settings;
 
@@ -50,6 +59,14 @@ export async function POST(req: Request) {
     llm,
     new StringOutputParser(),
   ]);
+
+  let contentList = input.content.split("|||");
+  let content = contentList[0];
+  let references = contentList[1];
+  if (references) {
+    // 如果存在引用，那么有引用文本
+    references = JSON.parse(references);
+  }
 
   chain.invoke(input.content, { callbacks: [handlers] });
 

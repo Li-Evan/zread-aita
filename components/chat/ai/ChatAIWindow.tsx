@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { useModels } from "@/providers/ModelsProvider";
 import { usePdfs } from "@/providers/PdfsProvider";
 import { useChatSessions } from "@/providers/ChatSessionsProvider";
@@ -34,6 +34,18 @@ export const ChatAIWindow = () => {
     refreshChatId,
   } = useChat();
   const { user, isUserLoaded } = useAuth();
+
+  const [references, setReferences] = useState<string[]>([]);
+
+  // function addReference(reference: string) {
+  //   setReferences((prevReferences: string[]) => [...prevReferences, reference]);
+  // }
+  function addReference(reference: string) {
+    setReferences((prevReferences) => [...(prevReferences || []), reference]);
+  }
+  function clearReferences() {
+    setReferences([]);
+  }
 
   const isInvalidChat = !selectedPdf;
 
@@ -155,13 +167,18 @@ export const ChatAIWindow = () => {
         //   }
         // ]);
 
-        setMessages((prevMessages) => [
-          ...(Array.isArray(prevMessages) ? prevMessages : []),
-          {
-            role: 'assistant',
-            content: selectedText,
-          },
-        ]);
+
+        // addReference(selectedText);
+        addReference(selectedText);
+        selection?.removeAllRanges();
+
+        // setMessages((prevMessages) => [
+        //   ...(Array.isArray(prevMessages) ? prevMessages : []),
+        //   {
+        //     role: 'assistant',
+        //     content: selectedText,
+        //   },
+        // ]);
         
 
         // append({
@@ -218,6 +235,10 @@ export const ChatAIWindow = () => {
         stop={stop}
         error={error}
         resetChat={refreshChatId}
+        references={references} // 确保这里传入的值不为 undefined
+        clearReferences={clearReferences}
+        setReferences={setReferences}
+        addReference={addReference}
       />
     </div>
   );
