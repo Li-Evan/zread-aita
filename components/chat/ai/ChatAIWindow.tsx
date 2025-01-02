@@ -121,24 +121,94 @@ export const ChatAIWindow = () => {
     }, 500);
   };
 
-  // 检查是否有选中的文本并获取内容
-  function getSelectedText() {
+  // // 检查是否有选中的文本并获取内容
+  // function getSelectedText() {
+  //   const selection = window.getSelection();
+  //   if (selection && selection.rangeCount > 0) {
+  //     const selectedText = selection.toString();
+  //     if (selectedText) {
+  //       console.log("选中的文本:", selectedText);
+  //       return selectedText;
+  //     } else {
+  //       console.log("没有选中的文本");
+  //       return null;
+  //     }
+  //   } else {
+  //     console.log("没有选中的文本");
+  //     return null;
+  //   }
+  // }
+
+  function getSelectionInfo() {
     const selection = window.getSelection();
     if (selection && selection.rangeCount > 0) {
+      const range = selection.getRangeAt(0);
       const selectedText = selection.toString();
+  
       if (selectedText) {
-        console.log("选中的文本:", selectedText);
-        return selectedText;
-      } else {
-        console.log("没有选中的文本");
-        return null;
+        const rect = range.getBoundingClientRect();
+        // const pageElement = (range.commonAncestorContainer as HTMLElement)?.closest(".page");
+        let pageElement: any = range.commonAncestorContainer;
+        let rt = {
+          id: Math.random().toString(36).substring(2, 9), // 唯一标识
+          text: selectedText,
+          // page: pageElement?.dataset.pageNumber || null,
+          page: pageElement.getAttribute("data-testid").split('-')[2],
+          top: rect.top,
+          left: rect.left,
+          width: rect.width,
+          height: rect.height,
+        };
+        console.log('selectionInfo', rt);
+        return rt;
       }
-    } else {
-      console.log("没有选中的文本");
-      return null;
+    }
+    console.log("没有选中的文本");
+    return null;
+  }
+  
+  function highlightSelection(ref) {
+    const pageElement = document.querySelector(`.page[data-page-number="${ref.page}"]`);
+    if (pageElement) {
+      const highlightDiv = document.createElement("div");
+      highlightDiv.style.position = "absolute";
+      highlightDiv.style.top = `${ref.top}px`;
+      highlightDiv.style.left = `${ref.left}px`;
+      highlightDiv.style.width = `${ref.width}px`;
+      highlightDiv.style.height = `${ref.height}px`;
+      highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.5)"; // 半透明黄色
+      highlightDiv.style.zIndex = "1000";
+      highlightDiv.style.pointerEvents = "none"; // 防止影响用户操作
+      highlightDiv.className = "highlight-layer";
+  
+      // 将高亮层添加到页面容器
+      pageElement.appendChild(highlightDiv);
+  
+      // 自动移除高亮（可选）
+      setTimeout(() => {
+        pageElement.removeChild(highlightDiv);
+      }, 3000); // 3 秒后移除
     }
   }
-
+  
+  function scrollToReference(ref) {
+    const pageElement = document.querySelector(`.page[data-page-number="${ref.page}"]`);
+    if (pageElement) {
+      const parentElement = pageElement.closest(".pdf-container"); // PDF 容器
+      const scrollTop = pageElement.offsetTop + ref.top - 50; // 偏移量
+  
+      if (parentElement) {
+        parentElement.scrollTo({
+          top: scrollTop,
+          behavior: "smooth",
+        });
+  
+        // 高亮选中部分
+        highlightSelection(ref);
+      }
+    }
+  }
+  
   // 取消系统自带的选中搜索（屏蔽右键菜单）
   document.addEventListener("contextmenu", (event) => {
     event.preventDefault(); // 阻止默认右键菜单行为
@@ -150,7 +220,9 @@ export const ChatAIWindow = () => {
     const targetElement = (event?.target as any).closest(".rpv-core__text-layer");
     if (targetElement) {
       // 获取选中文本
-      const selectedText = getSelectedText();
+      const selectedInfo = getSelectionInfo();
+      // const selectedText = getSelectedText();
+      const selectedText = selectedInfo?.text;
       if (selectedText) {
         // 在控制台输出选中的文本
         console.log(`你选中了: ${selectedText}`);
@@ -168,8 +240,8 @@ export const ChatAIWindow = () => {
         // ]);
 
 
-        // addReference(selectedText);
         addReference(selectedText);
+        // addReference(selectedInfo);
         selection?.removeAllRanges();
 
         // setMessages((prevMessages) => [
