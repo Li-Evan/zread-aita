@@ -26,7 +26,6 @@ export interface Reference {
   height: number; // 选中区域的高度
 }
 
-
 export const ChatAIWindow = () => {
   const { selectedPdf, setSelectedPdf } = usePdfs();
   const { selectedModel, setSelectedModel } = useModels();
@@ -117,7 +116,7 @@ export const ChatAIWindow = () => {
       <ChatAIInvalidChatPlaceholder
         isMissingModel={!selectedModel}
         isMissingPdf={!selectedPdf}
-        role={user?.role || 'guest'}
+        role={user?.role || "guest"}
       />
     );
   }
@@ -133,55 +132,59 @@ export const ChatAIWindow = () => {
     }, 500);
   };
 
-  // // 检查是否有选中的文本并获取内容
-  // function getSelectedText() {
-  //   const selection = window.getSelection();
-  //   if (selection && selection.rangeCount > 0) {
-  //     const selectedText = selection.toString();
-  //     if (selectedText) {
-  //       console.log("选中的文本:", selectedText);
-  //       return selectedText;
-  //     } else {
-  //       console.log("没有选中的文本");
-  //       return null;
-  //     }
-  //   } else {
-  //     console.log("没有选中的文本");
-  //     return null;
-  //   }
-  // }
-
   function getSelectionInfo(): Reference | null {
     const selection = window.getSelection();
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
       const selectedText = selection.toString();
-  
+
       if (selectedText) {
         const rect = range.getBoundingClientRect();
-        const pageElement: any = (range.commonAncestorContainer as HTMLElement)?.closest(
-          ".rpv-core__inner-page"
-        );
-  
-        return {
-          id: Math.random().toString(36).substring(2, 9), // 唯一标识符
-          text: selectedText,
-          page: pageElement?.getAttribute("aria-label") || null, // 获取页面编号
-          top: rect.top - pageElement?.getBoundingClientRect().top || 0, // 相对于页面的顶部位置
-          left: rect.left - pageElement?.getBoundingClientRect().left || 0, // 相对于页面的左侧位置
-          width: rect.width, // 选中区域的宽度
-          height: rect.height, // 选中区域的高度
-        };
+        const pages = Array.from(document.querySelectorAll(".rpv-core__inner-page"));
+        for (const pageElement of pages) {
+          const pageRect = pageElement.getBoundingClientRect();
+
+          // 检查选区是否与页面重叠
+          if (
+            rect.bottom > pageRect.top &&
+            rect.top < pageRect.bottom &&
+            rect.right > pageRect.left &&
+            rect.left < pageRect.right
+          ) {
+            // 计算选区相对于页面的坐标
+            const top = Math.max(0, rect.top - pageRect.top);
+            const left = Math.max(0, rect.left - pageRect.left);
+            const bottom = Math.min(
+              pageRect.height,
+              rect.bottom - pageRect.top
+            );
+            const right = Math.min(pageRect.width, rect.right - pageRect.left);
+
+            const width = right - left;
+            const height = bottom - top;
+
+            // 返回第一个匹配的页面信息
+            return {
+              id: Math.random().toString(36).substring(2, 9), // 唯一标识符
+              text: selectedText,
+              page: pageElement.getAttribute("aria-label") || null, // 页面编号
+              top,
+              left,
+              width,
+              height,
+            };
+          }
+        }
       }
     }
     return null;
   }
-  
+
   function highlightSelection(ref: Reference) {
     const pageElement = document.querySelector(
       `.rpv-core__inner-page[aria-label="${ref.page}"]`
     ) as HTMLElement;
-  
+
     if (pageElement) {
       const highlightDiv = document.createElement("div");
       highlightDiv.style.position = "absolute";
@@ -189,68 +192,48 @@ export const ChatAIWindow = () => {
       highlightDiv.style.left = `${ref.left - 30}px`;
       highlightDiv.style.width = `${ref.width}px`;
       highlightDiv.style.height = `${ref.height}px`;
-      highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.5)"; // 半透明黄色
+      highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.8)"; // 半透明黄色
       highlightDiv.style.zIndex = "1000";
       highlightDiv.style.pointerEvents = "none"; // 防止干扰用户操作
       highlightDiv.className = "pdf-highlight-layer";
-  
+
       // 添加高亮到页面
       const textLayer = pageElement.querySelector(".rpv-core__text-layer");
       textLayer?.appendChild(highlightDiv);
-  
+
       // 可选：设置自动移除
       setTimeout(() => {
         textLayer?.removeChild(highlightDiv);
       }, 3000); // 3 秒后移除
     }
   }
-  
-  // function scrollToReference(ref: Reference) {
-  //   const pageElement = document.querySelector(
-  //     `.rpv-core__inner-page[aria-label="${ref.page}"]`
-  //   ) as HTMLElement;
-  
-  //   if (pageElement) {
-  //     const pdfContainer = pageElement.closest(".rpv-core__inner-container");
-  //     if (pdfContainer) {
-  //       pdfContainer.scrollTo({
-  //         top: pageElement.offsetTop,
-  //         behavior: "smooth",
-  //       });
-
-  //       // 高亮选中文本
-  //       highlightSelection(ref);
-  //     } else {
-  //       console.warn("PDF container not found.");
-  //     }
-  //   } else {
-  //     console.warn("Page element not found.");
-  //   }
-  // }
 
   function scrollToReference(ref: Reference) {
     const pageElement = document.querySelector(
       `.rpv-core__inner-page[aria-label="${ref.page}"]`
     ) as HTMLElement;
-  
+
     if (pageElement) {
       // const pdfContainer = pageElement.closest(".rpv-core__inner-container") as HTMLElement;
-      const pdfContainer = pageElement.closest(".rpv-core__inner-pages") as HTMLElement;
+      const pdfContainer = pageElement.closest(
+        ".rpv-core__inner-pages"
+      ) as HTMLElement;
       // document.querySelector(".rpv-core__inner-pages")
       if (pdfContainer) {
         // 获取 `transform` 的位移
         const transformY = parseFloat(
-          pageElement.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] || "0"
+          pageElement.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] ||
+            "0"
         );
-  
+
         const scrollTop = pageElement.offsetTop + transformY;
-  
+
         // 滚动到正确位置
         pdfContainer.scrollTo({
           top: scrollTop,
           behavior: "smooth",
         });
-  
+
         // 高亮选中文本
         highlightSelection(ref);
       } else {
@@ -260,7 +243,7 @@ export const ChatAIWindow = () => {
       console.warn("Page element not found.");
     }
   }
-  
+
   (window as any).highlightSelection = highlightSelection;
   (window as any).scrollToReference = scrollToReference;
 
@@ -272,10 +255,13 @@ export const ChatAIWindow = () => {
   // 限制选中文本功能只在 class="rpv-core__text-layer" 内生效
   document.addEventListener("mouseup", (event) => {
     // 检查是否点击在指定 class 的元素内
-    const targetElement = (event?.target as any).closest(".rpv-core__text-layer");
+    const targetElement = (event?.target as any).closest(
+      ".rpv-core__text-layer"
+    );
     if (targetElement) {
       // 获取选中文本
       const selectedInfo = getSelectionInfo();
+
       // const selectedText = getSelectedText();
       const selectedText = selectedInfo?.text;
       if (selectedText) {
@@ -285,35 +271,11 @@ export const ChatAIWindow = () => {
         // 取消选中文本
         const selection = window.getSelection();
 
-        // 使用 setMessages 直接更新 messages，不触发 AI 生成响应
-        // setMessages((prevMessages:any) => [
-        //   ...prevMessages,
-        //   {
-        //     role: 'assistant',
-        //     content: selectedText
-        //   }
-        // ]);
-
-
         // addReference(selectedText);
         addReference(selectedInfo);
         selection?.removeAllRanges();
 
-        // setMessages((prevMessages) => [
-        //   ...(Array.isArray(prevMessages) ? prevMessages : []),
-        //   {
-        //     role: 'assistant',
-        //     content: selectedText,
-        //   },
-        // ]);
-        
-
-        // append({
-        //   role: 'assistant',
-        //   content: selectedText
-        // })
-
-        selection?.removeAllRanges(); // 取消选中的文本
+        // selection?.removeAllRanges(); // 取消选中的文本
       }
     }
   });
