@@ -186,7 +186,7 @@ export const ChatAIWindow = () => {
       const highlightDiv = document.createElement("div");
       highlightDiv.style.position = "absolute";
       highlightDiv.style.top = `${ref.top}px`;
-      highlightDiv.style.left = `${ref.left - 20}px`;
+      highlightDiv.style.left = `${ref.left - 30}px`;
       highlightDiv.style.width = `${ref.width}px`;
       highlightDiv.style.height = `${ref.height}px`;
       highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.5)"; // 半透明黄色
@@ -211,30 +211,48 @@ export const ChatAIWindow = () => {
   //   ) as HTMLElement;
   
   //   if (pageElement) {
-  //     const pdfContainer = pageElement.closest(".rpv-core__viewer");
+  //     const pdfContainer = pageElement.closest(".rpv-core__inner-container");
   //     if (pdfContainer) {
   //       pdfContainer.scrollTo({
   //         top: pageElement.offsetTop,
   //         behavior: "smooth",
   //       });
-  
+
   //       // 高亮选中文本
   //       highlightSelection(ref);
+  //     } else {
+  //       console.warn("PDF container not found.");
   //     }
+  //   } else {
+  //     console.warn("Page element not found.");
   //   }
   // }
+
   function scrollToReference(ref: Reference) {
     const pageElement = document.querySelector(
       `.rpv-core__inner-page[aria-label="${ref.page}"]`
     ) as HTMLElement;
   
     if (pageElement) {
-      const pdfContainer = pageElement.closest(".rpv-core__inner-container");
+      // const pdfContainer = pageElement.closest(".rpv-core__inner-container") as HTMLElement;
+      const pdfContainer = pageElement.closest(".rpv-core__inner-pages") as HTMLElement;
+      // document.querySelector(".rpv-core__inner-pages")
       if (pdfContainer) {
+        // 获取 `transform` 的位移
+        const transformY = parseFloat(
+          pageElement.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] || "0"
+        );
+  
+        const scrollTop = pageElement.offsetTop + transformY;
+  
+        // 滚动到正确位置
         pdfContainer.scrollTo({
-          top: pageElement.offsetTop,
+          top: scrollTop,
           behavior: "smooth",
         });
+  
+        // 高亮选中文本
+        highlightSelection(ref);
       } else {
         console.warn("PDF container not found.");
       }
