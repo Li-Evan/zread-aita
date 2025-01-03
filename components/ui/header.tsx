@@ -17,7 +17,7 @@ function UserOrLogin() {
         {user ? (
           // 如果用户已经登录，显示用户信息
           <div className="flex items-center gap-2">
-            <span>Welcome, {user.username} ({user.role})</span>
+            <span>Welcome, {user.nickname} ({user.role})</span>
             <LogoutButton />
           </div>
         ) : (

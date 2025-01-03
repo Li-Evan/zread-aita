@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { supabase } from '@/db/data/supabase';
 
+
+// Note: outdated
 export async function GET() {
   try {
     // 1. 初始化用户账户

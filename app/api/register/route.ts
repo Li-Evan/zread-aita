@@ -8,7 +8,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { username, password, role } = await req.json();
+  const { username, password } = await req.json();
   // const db = await openDB();
   const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -18,7 +18,6 @@ export async function POST(req: Request) {
     const { data, error } = await supabase.from("users").insert({
       username: username,
       password: hashedPassword,
-      role: role
     });
     if (error) {
       console.error(error);

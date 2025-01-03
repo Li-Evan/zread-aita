@@ -6,11 +6,12 @@ import React, { createContext, useContext, useState, useEffect } from "react";
 export type User = {
   id: number;
   username: string;
+  nickname: string;
   role: string;
-  courses: {
+  course: {
     course_id: number;
     course_name: string;
-  }[]
+  }
 } | null;
 
 const AuthContext = createContext<{

@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3';
 
+// Note: Outdated
 export async function openDB() {
   const db = new Database('users.db', { verbose: console.log });
 

@@ -8,7 +8,7 @@ export async function POST(req: Request) {
   // 查询用户信息
   const { data: users, error } = await supabase
     .from("users")
-    .select("id, username, password, role")
+    .select("id, username, password, nickname")
     .eq("username", username);
 
   if (error) {
@@ -24,41 +24,52 @@ export async function POST(req: Request) {
   const isPasswordValid = await bcrypt.compare(password, user.password);
 
   if (isPasswordValid) {
-    let courses: any[] = [];
+    const course_id = 1;
+    // 查询 user_course 表
+    const { data: userCourses, error: userCoursesError } = await supabase
+      .from("user_course")
+      .select("user_id, course_id, role")
+      .eq("user_id", user.id) // 确保 user.id 是整数
+      .eq("course_id", course_id) // 确保 user.id 是整数
 
-    if (user.role === "student") {
-      // 查询 student_course 表
-      const { data: studentCourses, error: studentCourseError } = await supabase
-        .from("student_course")
-        .select("course_id, student_id")
-        // .eq("student_id", parseInt(user.id, 10)) // 确保 user.id 是整数
-        .eq("course_id", 1) // 确保 user.id 是整数
+    if (userCoursesError) {
+      console.error("User course query error:", userCoursesError);
+      return NextResponse.json({ error: "Failed to fetch course info for user" }, { status: 500 });
+    }
 
-      if (studentCourseError) {
-        console.error("Student course query error:", studentCourseError);
-        return NextResponse.json({ error: "Failed to fetch student courses" }, { status: 500 });
-      }
+    if (!userCourses || userCourses.length == 0) {
+      console.error("No course found for this user.");
+      return NextResponse.json({ error: "No course found for this user" }, { status: 500 });
+    }
 
-      console.log("Debug: student_id = ", String(user.id), ", studentCourses =", studentCourses);
+    const userCourse = userCourses[0];
 
-      if (studentCourses && studentCourses.length > 0) {
-        const courseIds = studentCourses.map((sc) => sc.course_id);
+    console.log("Debug: user_id = ", String(user.id), ", userCourse =", userCourse);
 
-        // courses = courseIds;
-        // 查询 course 表
-        const { data: courseDetails, error: courseDetailsError } = await supabase
-          .from("course")
-          .select("course_id, course_info, course_name")
-          .in("course_id", courseIds);
+    // 查询 course 表
+    const { data: courses, error: coursesError } = await supabase
+      .from("course")
+      .select("course_id, course_info, course_name")
+      .eq("course_id", userCourse.course_id);
 
-        if (courseDetailsError) {
-          console.error("Course details query error:", courseDetailsError);
-          return NextResponse.json({ error: "Failed to fetch course details" }, { status: 500 });
-        }
+    if (coursesError) {
+      console.error("Course details query error:", coursesError);
+      return NextResponse.json({ error: "Failed to fetch course details" }, { status: 500 });
+    }
+    if (!courses || courses.length == 0) {
+      console.error("No course is found");
+      return NextResponse.json({ error: "No course is found" }, { status: 500 });
+    }
 
-        console.log("Debug: courseDetails =", courseDetails);
-        courses = courseDetails;
-      }
+    const course = courses[0];
+
+    console.log("Debug: courseDetails =", courses);
+
+    let role = "guest"
+    if (userCourse.role == 0) {
+      role = "student"
+    } else if (userCourse.role == 1) {
+      role = "teacher"
     }
 
     return NextResponse.json({
@@ -66,8 +77,9 @@ export async function POST(req: Request) {
       user: {
         id: user.id,
         username: user.username,
-        role: user.role,
-        courses, // 包含学生的课程信息
+        nickname: user.nickname,
+        role: role,
+        course: course, // 包含学生的课程信息
       },
     });
   } else {

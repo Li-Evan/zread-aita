@@ -20,10 +20,10 @@ export const Logo = () => {
   const width = useWindowWidth();
   const { user } = useAuth(); // 获取当前用户信息
 
-  let course_name = user?.courses?.[0]?.course_name;
-  let product_name = "HKBU AI TA";
+  let course_name = user?.course?.course_name;
+  let system_name = "HKBU AI TA";
   if (course_name) {
-    product_name = `${product_name}(${course_name})`;
+    system_name = `${system_name} - ${course_name}`;
   }
   const isMobile = width < 750;
 
@@ -38,7 +38,7 @@ export const Logo = () => {
         </div>
         <div className="flex space-x-2 text-sm md:text-md items-center">
           <span className="inline-block text-gray-600">/</span>
-          <span className="font-bold inline-block">{product_name}</span>
+          <span className="font-bold inline-block">{system_name}</span>
           {isMobile && <SettingsMobile />}
         </div>
       </div>
