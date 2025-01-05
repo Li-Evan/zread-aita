@@ -38,7 +38,13 @@ export const chatMessageGraphic = {
 //     return part; // Regular text
 //   });
 // };
-const parseContentWithLinks = (content: string) => {
+const parseContentWithLinks = (content: unknown) => {
+  // Return early if content is not a string
+  if (typeof content !== 'string') {
+    console.error("content is not string type: ", content)
+    return content;
+  }
+
   const pageLinkRegex = /\[(\d+)\]/g; // Match patterns like [1], [3]
 
   const scrollToPage = (pageNum: number) => {
