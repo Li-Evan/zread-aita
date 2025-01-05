@@ -28,7 +28,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   const { selectedModel, setSelectedModel } = useModels();
   const { refreshSession } = useChatSessions();
   const { refreshChatId } = useChat();
-  const { user } = useAuth(); 
+  const { user } = useAuth();
 
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -58,13 +58,12 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
 
   const onClickOption = async (event: React.MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if(!pdf.question)
-    {
+    if (!pdf.question) {
       //
 
       // const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
 
-      
+
       // const response = await listPdfsQuestions(pdf.id);
       // console.log("embdding response", response)
       // if (response.status !== 200) {
@@ -73,7 +72,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
       //   });
       // }
       try {
-        const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
+        const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id);
         console.log("questions", response.data?.data);
         pdf.question = response.data?.data;
       } catch (err) {
@@ -92,24 +91,26 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
         onClick={onClickOption}
       >
         <span>{pdf.name}</span>
-        <Button
-          className={cn(
-            "text-primary w-5 hover:text-red-500 hover:cursor-pointer transition-all z-10",
-            isDeleting && "opacity-80 pointer-events-none text-red-500"
-          )}
-          onClick={onClickDelete}
-          variant="ghost"
-          size="icon"
-        >
-          {isDeleting ? (
-            <MdDownloading
-              size={pdfOptionGraphic.size}
-              className="animate-spin"
-            />
-          ) : (
-            <MdOutlineDelete size={pdfOptionGraphic.size} />
-          )}
-        </Button>
+        {user?.role === "teacher" && (
+          <Button
+            className={cn(
+              "text-primary w-5 hover:text-red-500 hover:cursor-pointer transition-all z-10",
+              isDeleting && "opacity-80 pointer-events-none text-red-500"
+            )}
+            onClick={onClickDelete}
+            variant="ghost"
+            size="icon"
+          >
+            {isDeleting ? (
+              <MdDownloading
+                size={pdfOptionGraphic.size}
+                className="animate-spin"
+              />
+            ) : (
+              <MdOutlineDelete size={pdfOptionGraphic.size} />
+            )}
+          </Button>
+        )}
       </div>
       <Separator className="my-2" />
     </>
