@@ -291,14 +291,14 @@ export const ChatAIWindow = () => {
             size={chatAIWindowGraphic.size}
           />
           {selectedPdf &&
-          selectedPdf.question &&
-          selectedPdf.question.length > 0 ? (
+          selectedPdf.preset_questions &&
+          selectedPdf.preset_questions.length > 0 ? (
             <div className="text-center space-y-2">
               <span className="text-sm text-gray-600">
                 Choose a question to ask:
               </span>
               <div className="space-y-1">
-                {selectedPdf.question.map((question, index) => (
+                {selectedPdf.preset_questions.map((question, index) => (
                   <button
                     key={index}
                     className="text-blue-500 hover:underline"

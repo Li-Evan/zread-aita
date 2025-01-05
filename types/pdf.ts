@@ -2,5 +2,5 @@ export type Pdf = {
   name: string;
   url: string;
   id: string;
-  question: string[];
+  preset_questions: string[];
 };

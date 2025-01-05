@@ -12,8 +12,7 @@ import React, { FC, useState } from "react";
 import { MdDownloading, MdOutlineDelete } from "react-icons/md";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
-import { listPdfsQuestions } from "@/lib/api/embed";
-import axios from "axios";
+import { listPresetQuestions } from "@/lib/api/pdf";
 
 export interface PdfOptionInterface {
   pdf: Pdf;
@@ -32,6 +31,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
 
   const [isDeleting, setIsDeleting] = useState(false);
 
+  // TODO: support to delete in the both pdf table and storage.
   const onClickDelete = async (event: React.MouseEvent<HTMLButtonElement>) => {
     // debugger;
     event.stopPropagation();
@@ -58,7 +58,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
 
   const onClickOption = async (event: React.MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
-    if (!pdf.question) {
+    if (!pdf.preset_questions) {
       //
 
       // const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
@@ -72,11 +72,11 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
       //   });
       // }
       try {
-        const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id);
-        console.log("questions", response.data?.data);
-        pdf.question = response.data?.data;
+        const preset_questions = await listPresetQuestions(pdf.id);
+        pdf.preset_questions = preset_questions;
+        console.debug("Preset questions", preset_questions);
       } catch (err) {
-        // setError("Invalid username or password");
+        console.error("List preset questions error: ", err)
       }
 
     }

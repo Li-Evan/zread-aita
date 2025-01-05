@@ -1,6 +1,7 @@
 "use client";
 
-import { getAllFilesWithinBucket } from "@/db/storage/helpers";
+import { listPdfs } from "@/lib/api/pdf";
+
 import { Pdf } from "@/types";
 import {
   createContext,
@@ -43,14 +44,14 @@ export const PdfsProvider: FC<PdfsProviderProps> = ({
   const [selectedPdf, setSelectedPdf] = useState<Pdf | undefined>(undefined);
 
   useEffect(() => {
-    getAllFilesWithinBucket().then((files) => {
-      setPdfs(files);
+    listPdfs("1").then((pdfs) => {
+      setPdfs(pdfs);
     });
   }, []);
 
   const refreshPdfs = async () => {
-    const files = await getAllFilesWithinBucket();
-    setPdfs(files);
+    const pdfs = await listPdfs("1");
+    setPdfs(pdfs);
   };
 
   useEffect(() => {

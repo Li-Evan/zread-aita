@@ -1,0 +1,22 @@
+import { Pdf } from "@/types";
+import axios from "axios";
+import { clientApiRoutes } from "./routes";
+
+export const listPdfs = async (id: string) => {
+    const response = await axios.get(clientApiRoutes.listPdfs(id));
+
+    return response.data?.data?.map((pdf: any) => {
+        return {
+            name: pdf.file_name,
+            url: pdf.pdf_url,
+            id: pdf.id,
+        }
+    }) as Pdf[];
+};
+
+
+export const listPresetQuestions = async (id: string) => {
+    const response = await axios.get(clientApiRoutes.listPresetQuestions(id));
+
+    return response.data?.data;
+};

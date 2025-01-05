@@ -17,6 +17,8 @@ import { Button, buttonVariants } from "@/components/ui/button";
 import Link from "next/link";
 import { FaWandMagicSparkles, FaArrowRightToBracket } from "react-icons/fa6";
 import { AuthProvider } from "@/context/AuthContext"; // 导入 AuthProvider
+import { listPdfs } from "@/lib/api/pdf";
+import axios from "axios";
 
 const inter = Inter({ subsets: ["latin"] });
 
@@ -30,8 +32,11 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const pdfs = await getAllFilesWithinBucket();
 
+  // TODO(nieqi): check why listPdfs fails here.
+  // const pdfs = await listPdfs("1");
+  const pdfs: Pdf[] | undefined = [];
+  
   return (
     <html lang="en">
       <body className={inter.className}>
