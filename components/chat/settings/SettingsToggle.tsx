@@ -17,7 +17,7 @@ export const SettingsToggle = () => {
 
   return (
     <div className="flex justify-between items-center">
-      <span className="text-sm font-semibold">Settings</span>
+      <span className="text-sm font-semibold">Explorer</span>
       <TooltipProvider delayDuration={100}>
         <Tooltip>
           <TooltipTrigger onClick={toggleSettings}>
