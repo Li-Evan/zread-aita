@@ -12,11 +12,11 @@ export const PdfSettings = () => {
       <div className="flex-col flex space-y-3">
         <div className="flex flex-col space-y-1">
           <span className="text-sm flex space-x-2 items-center">
-            <span>Available PDFs</span>
+            <span>Available Resources</span>
           </span>
-          <span className="text-[0.7rem] text-foreground opacity-80">
+          {/* <span className="text-[0.7rem] text-foreground opacity-80">
             The PDFs used in the class:
-          </span>
+          </span> */}
         </div>
         <ScrollArea className="h-60 rounded-md border border-border/40 overflow-y-auto">
           <div className="p-4">
