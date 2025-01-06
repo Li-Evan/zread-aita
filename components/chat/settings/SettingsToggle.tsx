@@ -24,7 +24,7 @@ export const SettingsToggle = () => {
             <CiSettings size={settingsGraphic.size} color={colors.primary} />
           </TooltipTrigger>
           <TooltipContent className="text-xs" side="right">
-            {isExpanded ? "Collapse settings" : "See settings"}
+            {isExpanded ? "Collapse explorer" : "See explorer"}
           </TooltipContent>
         </Tooltip>
       </TooltipProvider>
