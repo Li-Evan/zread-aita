@@ -12,7 +12,7 @@ import React, { FC, useState } from "react";
 import { MdDownloading, MdOutlineDelete } from "react-icons/md";
 import { toast } from "@/components/ui/sonner";
 import { useAuth } from "@/context/AuthContext";
-import { listPresetQuestions } from "@/lib/api/pdf";
+import { deletePdf, listPresetQuestions } from "@/lib/api/pdf";
 
 export interface PdfOptionInterface {
   pdf: Pdf;
@@ -42,7 +42,8 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
       refreshSession(user, pdf.id, selectedModel);
     }
     setIsDeleting(true);
-    const response = await deleteFileFromBucket([pdf.name]);
+
+    const response = await deletePdf(pdf.id);
     if (response.error) {
       toast(`Error deleting file`, {
         description: response.error,
@@ -50,6 +51,16 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
       setIsDeleting(false);
       return;
     }
+
+    // We don't really delete the pdf, only mark as deleted. This is safer.
+    // const response = await deleteFileFromBucket([pdf.name]);
+    // if (response.error) {
+    //   toast(`Error deleting file`, {
+    //     description: response.error,
+    //   });
+    //   setIsDeleting(false);
+    //   return;
+    // }
     toast(`Deleted file`, {
       description: `Deleted ${pdf.name}`,
     });

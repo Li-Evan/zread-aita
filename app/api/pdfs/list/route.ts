@@ -8,8 +8,8 @@ export async function GET(req: Request) {
   // Query the 'pdf' table to get the list of PDFs
   const { data: pdfs, error } = await supabase
     .from("pdf")
-    .select("id, course_id, file_name, pdf_url")
-    .eq("course_id", courseId);
+    .select("id, course_id, file_name, pdf_url, status")
+    .eq("course_id", courseId).eq("status", 0);
 
   if (error) {
     console.error("Database error:", error);
