@@ -175,7 +175,7 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
             className="rounded-lg w-full bg-slate-100 dark:bg-background border-2 border-border/40 flex-1 sm:text-sm text-base resize-none scroll-m-2 min-h-[100px] focus:ring-0 focus:outline-none p-4 mt-3.5 transition-shadow shadow-none hover:shadow-md focus:shadow-md"
             value={input}
             onChange={handleInputChange}
-            placeholder="Talk to your AI teaching assistant!"
+            placeholder="Talk to your AI tutor!"
             onKeyDown={onKeyPress}
             required
           />

@@ -23,8 +23,8 @@ import axios from "axios";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AI Teaching Assistant",
-  description: "A new Teaching Assistant",
+  title: "AI Tutor",
+  description: "AI Tutor",
 };
 
 export default async function RootLayout({

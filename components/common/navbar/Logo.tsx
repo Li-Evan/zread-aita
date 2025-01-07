@@ -21,7 +21,7 @@ export const Logo = () => {
   const { user } = useAuth(); // 获取当前用户信息
 
   let course_name = user?.course?.course_name;
-  let system_name = "HKBU AI TA";
+  let system_name = "HKBU AI Tutor";
   if (course_name) {
     system_name = `${system_name} - ${course_name}`;
   }
