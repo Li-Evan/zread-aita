@@ -29,3 +29,16 @@ export const listPresetQuestions = async (id: string) => {
 
     return response.data?.data;
 };
+
+export const updatePdfName = async (id: string, newName: string) => {
+  try {
+    const response = await axios.put('/api/pdfs/update', {
+      id,
+      name: newName
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error updating PDF name:', error);
+    throw error;
+  }
+};
