@@ -45,13 +45,13 @@ export const PdfsProvider: FC<PdfsProviderProps> = ({
 
   useEffect(() => {
     listPdfs("1").then((pdfs) => {
-      setPdfs(pdfs);
+      setPdfs(pdfs.sort((a, b) => a.name.localeCompare(b.name)) );
     });
   }, []);
 
   const refreshPdfs = async () => {
     const pdfs = await listPdfs("1");
-    setPdfs(pdfs);
+    setPdfs(pdfs.sort((a, b) => a.name.localeCompare(b.name)));
   };
 
   useEffect(() => {
