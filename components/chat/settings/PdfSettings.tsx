@@ -3,6 +3,7 @@ import { Separator } from "@/components/ui/separator";
 import { usePdfs } from "@/providers/PdfsProvider";
 import { ScrollArea } from "@radix-ui/react-scroll-area";
 import { PdfOption } from "./PdfOption";
+import { MdRefresh } from "react-icons/md";
 
 export const PdfSettings = () => {
   const { pdfs, refreshPdfs } = usePdfs();
@@ -11,9 +12,17 @@ export const PdfSettings = () => {
     <div className="pt-6">
       <div className="flex-col flex space-y-3">
         <div className="flex flex-col space-y-1">
-          <span className="text-sm flex space-x-2 items-center">
-            <span>Available Resources</span>
-          </span>
+          <div className="flex justify-between items-center w-full">
+            <span className="text-sm">Available Resources</span>
+            <Button
+              variant="ghost"
+              size="icon"
+              onClick={refreshPdfs}
+              className="w-6 h-6 rounded-full hover:bg-accent"
+            >
+              <MdRefresh className="h-4 w-4" />
+            </Button>
+          </div>
           {/* <span className="text-[0.7rem] text-foreground opacity-80">
             The PDFs used in the class:
           </span> */}
@@ -31,13 +40,6 @@ export const PdfSettings = () => {
             ))}
           </div>
         </ScrollArea>
-        <Button
-          variant="outline"
-          onClick={refreshPdfs}
-          className="w-fit text-[0.7rem] py-1 px-2"
-        >
-          Refresh PDFs
-        </Button>
       </div>
     </div>
   );
