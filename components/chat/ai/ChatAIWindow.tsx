@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useModels } from "@/providers/ModelsProvider";
 import { usePdfs } from "@/providers/PdfsProvider";
 import { useChatSessions } from "@/providers/ChatSessionsProvider";
@@ -16,7 +16,7 @@ export const chatAIWindowGraphic = {
   size: 40,
 };
 
-export interface Reference {
+export interface Quote {
   id: string; // 唯一标识符
   text: string; // 选中的文本
   page: string | null; // 页面编号，可能为空
@@ -45,16 +45,14 @@ export const ChatAIWindow = () => {
   } = useChat();
   const { user, isUserLoaded } = useAuth();
 
-  const [references, setReferences] = useState<Reference[]>([]);
+  const [quotes, setQuotes] = useState<Quote[]>([]);
+  const highlightRefs = useRef<{ [key: string]: HTMLDivElement }>({});
 
-  // function addReference(reference: string) {
-  //   setReferences((prevReferences: string[]) => [...prevReferences, reference]);
-  // }
-  function addReference(reference: Reference) {
-    setReferences((prevReferences) => [...(prevReferences || []), reference]);
+  function addQuote(quote: Quote) {
+    setQuotes((prevQuotes) => [...(prevQuotes || []), quote]);
   }
-  function clearReferences() {
-    setReferences([]);
+  function clearQuotes() {
+    setQuotes([]);
   }
 
   const isInvalidChat = !selectedPdf;
@@ -132,7 +130,7 @@ export const ChatAIWindow = () => {
     }, 500);
   };
 
-  function getSelectionInfo(): Reference | null {
+  function getSelectionInfo(): Quote | null {
     const selection = window.getSelection();
     if (selection && selection.rangeCount > 0) {
       const range = selection.getRangeAt(0);
@@ -180,72 +178,115 @@ export const ChatAIWindow = () => {
     return null;
   }
 
-  function highlightSelection(ref: Reference) {
+  function highlightSelection(quote: Quote) {
     const pageElement = document.querySelector(
-      `.rpv-core__inner-page[aria-label="${ref.page}"]`
+      `.rpv-core__inner-page[aria-label="${quote.page}"]`
     ) as HTMLElement;
 
     if (pageElement) {
+      // Remove any existing highlight for this quote
+      const existingHighlight = highlightRefs.current[quote.id];
+      if (existingHighlight && existingHighlight.parentNode) {
+        existingHighlight.parentNode.removeChild(existingHighlight);
+        delete highlightRefs.current[quote.id];
+      }
+
       const highlightDiv = document.createElement("div");
-      highlightDiv.style.position = "absolute";
-      highlightDiv.style.top = `${ref.top}px`;
-      highlightDiv.style.left = `${ref.left - 30}px`;
-      highlightDiv.style.width = `${ref.width}px`;
-      highlightDiv.style.height = `${ref.height}px`;
-      highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 0.8)"; // 半透明黄色
-      highlightDiv.style.zIndex = "1000";
-      highlightDiv.style.pointerEvents = "none"; // 防止干扰用户操作
-      highlightDiv.className = "pdf-highlight-layer";
-
-      // 添加高亮到页面
       const textLayer = pageElement.querySelector(".rpv-core__text-layer");
-      textLayer?.appendChild(highlightDiv);
+      if (textLayer) {
+        const textLayerRect = textLayer.getBoundingClientRect();
+        const pageRect = pageElement.getBoundingClientRect();
+        const offsetX = textLayerRect.left - pageRect.left;
 
-      // 可选：设置自动移除
-      setTimeout(() => {
-        textLayer?.removeChild(highlightDiv);
-      }, 3000); // 3 秒后移除
+        highlightDiv.style.position = "absolute";
+        highlightDiv.style.top = `${quote.top}px`;
+        highlightDiv.style.left = `${quote.left - offsetX}px`;
+        highlightDiv.style.width = `${quote.width}px`;
+        highlightDiv.style.height = `${quote.height}px`;
+        highlightDiv.style.backgroundColor = "rgba(255, 255, 0, 1)"; // Increased opacity for more highlight
+        highlightDiv.style.zIndex = "1000";
+        highlightDiv.style.pointerEvents = "none";
+        highlightDiv.className = "pdf-highlight-layer";
+
+        textLayer.appendChild(highlightDiv);
+        highlightRefs.current[quote.id] = highlightDiv;
+
+        setTimeout(() => {
+          if (highlightDiv.parentNode === textLayer) {
+            textLayer.removeChild(highlightDiv);
+            delete highlightRefs.current[quote.id];
+          }
+        }, 3000);
+      }
     }
   }
 
-  function scrollToReference(ref: Reference) {
-    const pageElement = document.querySelector(
-      `.rpv-core__inner-page[aria-label="${ref.page}"]`
-    ) as HTMLElement;
+  function scrollToElement(element: HTMLElement, container: HTMLElement) {
+    const transformY = parseFloat(
+      element.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] || "0"
+    );
+    const scrollTop = element.offsetTop + transformY;
 
-    if (pageElement) {
-      // const pdfContainer = pageElement.closest(".rpv-core__inner-container") as HTMLElement;
-      const pdfContainer = pageElement.closest(
-        ".rpv-core__inner-pages"
+    container.scrollTo({
+      top: scrollTop,
+      behavior: "smooth",
+    });
+  }
+
+  function scrollToQuote(quote: Quote) {
+    const pdfContainer = document.querySelector(".rpv-core__inner-pages") as HTMLElement;
+    if (pdfContainer) {
+      const targetPage = document.querySelector(
+        `.rpv-core__inner-page[aria-label="${quote.page}"]`
       ) as HTMLElement;
-      // document.querySelector(".rpv-core__inner-pages")
-      if (pdfContainer) {
-        // 获取 `transform` 的位移
-        const transformY = parseFloat(
-          pageElement.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] ||
-            "0"
-        );
 
-        const scrollTop = pageElement.offsetTop + transformY;
-
-        // 滚动到正确位置
+      if (targetPage) {
+        scrollToElement(targetPage, pdfContainer);
+        highlightSelection(quote);
+      } else {
+        const anyPage = document.querySelector(".rpv-core__inner-page") as HTMLElement;
+        const pageHeight = anyPage ? anyPage.getBoundingClientRect().height : 842;
+        
+        const pageNumber = parseInt(quote.page?.replace('Page ', '') || '1');
+        const estimatedPosition = (pageNumber - 1) * pageHeight;
+        
         pdfContainer.scrollTo({
-          top: scrollTop,
-          behavior: "smooth",
+          top: estimatedPosition,
+          behavior: "auto"
         });
 
-        // 高亮选中文本
-        highlightSelection(ref);
-      } else {
-        console.warn("PDF container not found.");
+        let retryCount = 0;
+        const maxRetries = 5;
+
+        const tryHighlightAfterScroll = () => {
+          const pageElement = document.querySelector(
+            `.rpv-core__inner-page[aria-label="${quote.page}"]`
+          ) as HTMLElement;
+          
+          const textLayer = pageElement?.querySelector(".rpv-core__text-layer");
+
+          if (pageElement && textLayer) {
+            scrollToElement(pageElement, pdfContainer);
+            // Add a small delay after the scroll to ensure everything is stable
+            setTimeout(() => {
+              highlightSelection(quote);
+            }, 100);
+          } else if (retryCount < maxRetries) {
+            retryCount++;
+            setTimeout(tryHighlightAfterScroll, 200); // Longer delay between retries
+          } else {
+            console.warn("Page element or text layer not found after maximum retries.");
+          }
+        };
+
+        // Initial delay before starting retry attempts
+        setTimeout(tryHighlightAfterScroll, 200);
       }
-    } else {
-      console.warn("Page element not found.");
     }
   }
 
   (window as any).highlightSelection = highlightSelection;
-  (window as any).scrollToReference = scrollToReference;
+  (window as any).scrollToQuote = scrollToQuote;
 
   // 取消系统自带的选中搜索（屏蔽右键菜单）
   document.addEventListener("contextmenu", (event) => {
@@ -261,18 +302,18 @@ export const ChatAIWindow = () => {
     if (targetElement) {
       // 获取选中文本
       const selectedInfo = getSelectionInfo();
+      console.log(`Selected info: ${selectedInfo?.page}`);
 
       // const selectedText = getSelectedText();
       const selectedText = selectedInfo?.text;
       if (selectedText) {
         // 在控制台输出选中的文本
-        console.log(`你选中了: ${selectedText}`);
+        console.log(`Selected text: ${selectedText}`);
 
         // 取消选中文本
         const selection = window.getSelection();
 
-        // addReference(selectedText);
-        addReference(selectedInfo);
+        addQuote(selectedInfo);
         selection?.removeAllRanges();
 
         // selection?.removeAllRanges(); // 取消选中的文本
@@ -327,10 +368,10 @@ export const ChatAIWindow = () => {
         stop={stop}
         error={error}
         resetChat={refreshChatId}
-        references={references} // 确保这里传入的值不为 undefined
-        clearReferences={clearReferences}
-        setReferences={setReferences}
-        addReference={addReference}
+        quotes={quotes} // 确保这里传入的值不为 undefined
+        clearQuotes={clearQuotes}
+        setQuotes={setQuotes}
+        addQuote={addQuote}
       />
     </div>
   );

@@ -6,7 +6,7 @@ import { AiOutlineLoading } from "react-icons/ai";
 import { FaRegStopCircle } from "react-icons/fa";
 import { MdOutlineError } from "react-icons/md";
 import { BiReset } from "react-icons/bi";
-import { Reference } from "./ChatAIWindow";
+import { Quote } from "./ChatAIWindow";
 
 interface ChatAIInputProps {
   handleSubmit: (
@@ -29,11 +29,11 @@ interface ChatAIInputProps {
   error?: Error;
   resetChat: () => void;
   // 新增的引用相关属性
-  references: Reference[]; // 当前引用内容
-  setReferences: (references: Reference[]) => void; // 更新引用内容
-  clearReferences: () => void;
-  addReference?: (reference: Reference) => void; // 添加单个引用
-  removeReference?: (index: number) => void; // 移除单个引用
+  quotes: Quote[]; // 当前引用内容
+  setQuotes: (quotes: Quote[]) => void; // 更新引用内容
+  clearQuotes: () => void;
+  addQuote?: (quote: Quote) => void; // 添加单个引用
+  removeQuote?: (index: number) => void; // 移除单个引用
 }
 
 const chatAIInputGraphic = {
@@ -49,19 +49,18 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
   isLoading,
   error,
   resetChat,
-  references = [],
-  setReferences,
-  clearReferences,
-  addReference,
-  removeReference,
+  quotes = [],
+  setQuotes,
+  clearQuotes,
+  addQuote,
+  removeQuote,
 }) => {
-  // 提供默认的 `addReference` 和 `removeReference` 实现
-  const handleAddReference = (reference: Reference) => {
-    setReferences([...references, reference]);
+  const handleAddQuote = (quote: Quote) => {
+    setQuotes([...quotes, quote]);
   };
 
-  const handleRemoveReference = (index: number) => {
-    setReferences(references.filter((_, i) => i !== index));
+  const handleRemoveQuote = (index: number) => {
+    setQuotes(quotes.filter((_, i) => i !== index));
   };
 
   const onKeyPress = async (
@@ -75,18 +74,18 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
 
-      const currentReferences = [...references]; // 备份当前 references
+      const currentQuotes = [...quotes]; // 备份当前 quotes
       setInput("");
       // debugger;
       try {
-        // 提交消息，包括 references 数据
+        // 提交消息，包括 quoted 数据
         await append({
-          content: input + "|||" + JSON.stringify(currentReferences),
+          content: input + "|||" + JSON.stringify(currentQuotes),
           role: "user",
         });
 
-        // 清空 references
-        clearReferences();
+        // 清空 quotes
+        clearQuotes();
       } catch (error) {
         console.error("Error appending message:", error);
       }
@@ -121,27 +120,27 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
           className="relative flex items-center max-w-2xl mx-auto flex-col"
           onSubmit={onSubmit}
         >
-          {/* References display */}
-          {references.length > 0 && (
+          {/* Quotes display */}
+          {quotes.length > 0 && (
             <div className="mb-2 w-full">
-              {(references || []).map((ref, index) => (
+              {(quotes || []).map((quote, index) => (
                 <div
-                  key={ref.id}
+                  key={quote.id}
                   className="flex justify-between items-center bg-gray-100 p-2 mb-1 rounded-md shadow-md"
                 >
                   <span
                     className="text-sm text-gray-700 cursor-pointer hover:underline"
-                    onClick={() => (window as any).scrollToReference(ref)}
+                    onClick={() => (window as any).scrollToQuote(quote)}
                   >
-                    {ref.text}
+                    {quote.text}
                   </span>
                   <button
                     type="button"
                     className="text-red-500"
                     onClick={() =>
-                      removeReference
-                        ? removeReference(index)
-                        : handleRemoveReference(index)
+                      removeQuote
+                        ? removeQuote(index)
+                        : handleRemoveQuote(index)
                     }
                   >
                     &times;
