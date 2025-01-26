@@ -1,28 +1,16 @@
-import { StreamingTextResponse, LangChainStream } from "ai";
-import {
-  RunnableSequence,
-  RunnablePassthrough,
-} from "@langchain/core/runnables";
-import { StringOutputParser } from "@langchain/core/output_parsers";
-import { formatDocumentsAsString } from "langchain/util/document";
-import {
-  formatMessage,
-  generatePdfRetriever,
-  generatePrompt,
-  getChatModel,
-} from "@/lib/ai/helpers";
-import { Model, Pdf, Settings } from "@/types";
-import { Modal } from "@react-pdf-viewer/core";
+import { Model, Settings } from "@/types";
+import { formatMessage } from "@/lib/ai/helpers";
+import { openai } from '@ai-sdk/openai';
+import { generateId, createDataStreamResponse, streamText } from 'ai';
+
 
 export const runtime = "edge";
 
 export async function POST(req: Request) {
   const { messages, pdf, model, settings } = await req.json();
 
-  const { stream, handlers } = LangChainStream();
-
+  // Set default model if not provided
   let submittedModel = model as Model;
-
   if (!submittedModel?.key) {
     submittedModel = {
       key: "gpt-3.5-turbo",
@@ -33,14 +21,7 @@ export async function POST(req: Request) {
 
   const submittedSettings = settings as Settings;
 
-  const llm = getChatModel(submittedModel, submittedSettings.model);
-
-  if (!llm) {
-    throw new Error(`No valid LLM detected for ${submittedModel.name}`);
-  }
-
-  const retriever = generatePdfRetriever(pdf as Pdf);
-
+  // Format chat history
   const chatHistoryString = messages
     .slice(0, messages.length - 1)
     .map(formatMessage)
@@ -48,27 +29,61 @@ export async function POST(req: Request) {
 
   const input = messages[messages.length - 1];
 
-  const prompt = generatePrompt(chatHistoryString, pdf);
+  // Prepare the request body for Flask server
+  const requestBody = {
+    question: input.content,
+    chat_history: chatHistoryString,
+    pdf: pdf,
+    model: submittedModel,
+    settings: submittedSettings
+  };
 
-  const chain = RunnableSequence.from([
-    {
-      context: retriever.pipe(formatDocumentsAsString),
-      question: new RunnablePassthrough(),
-    },
-    prompt,
-    llm,
-    new StringOutputParser(),
-  ]);
+  // Check if FLASK_SERVER_URL exists and make the appropriate call
+  if (process.env.FLASK_SERVER_URL) {
+    // Query Flask server
+    const flaskResponse = await fetch(`${process.env.FLASK_SERVER_URL}/chat`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody),
+    });
 
-  let contentList = input.content.split("|||");
-  let content = contentList[0];
-  let references = contentList[1];
-  if (references) {
-    // 如果存在引用，那么有引用文本
-    references = JSON.parse(references);
+    return new Response(flaskResponse.body, {
+      status: flaskResponse.status,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+        'x-vercel-ai-data-stream': 'v1'
+      },
+    });
   }
 
-  chain.invoke(input.content, { callbacks: [handlers] });
+  // If no FLASK_SERVER_URL, use direct OpenAI streaming
+  return createDataStreamResponse({
+    execute: dataStream => {
+      dataStream.writeData('initialized call');
 
-  return new StreamingTextResponse(stream);
+      const result = streamText({
+        model: openai('gpt-3.5-turbo'),
+        messages,
+        onChunk() {
+          dataStream.writeMessageAnnotation({ chunk: '123' });
+        },
+        onFinish() {
+          dataStream.writeMessageAnnotation({
+            id: generateId(),
+            other: 'information',
+          });
+          dataStream.writeData('call completed');
+        },
+      });
+
+      result.mergeIntoDataStream(dataStream);
+    },
+    onError: error => {
+      return error instanceof Error ? error.message : String(error);
+    },
+  });
 }

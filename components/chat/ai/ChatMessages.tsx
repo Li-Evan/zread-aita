@@ -3,7 +3,7 @@ import { FC } from "react";
 import { ChatMessage } from "./ChatMessage";
 
 interface ChatMessagesProps {
-  messages: Message[];
+  messages: any[]; // You might want to type this more specifically
   isLoading: boolean;
 }
 

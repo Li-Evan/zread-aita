@@ -9,6 +9,7 @@ import {
   FC,
   useMemo,
   useState,
+  useEffect,
 } from "react";
 import { useModels } from "./ModelsProvider";
 import { usePdfs } from "./PdfsProvider";
@@ -32,7 +33,7 @@ export const useChat = () => {
   return context;
 };
 
-interface ChatProviderProps extends PropsWithChildren {}
+interface ChatProviderProps extends PropsWithChildren { }
 
 export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
   const { selectedPdf } = usePdfs();
@@ -48,6 +49,9 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
       pdf: selectedPdf,
       model: selectedModel,
       settings,
+    },
+    headers: {
+      'x-vercel-ai-data-stream': 'v1'
     },
   });
 

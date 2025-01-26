@@ -63,6 +63,29 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
     setQuotes(quotes.filter((_, i) => i !== index));
   };
 
+  const handleMessageSubmit = async (event: any) => {
+    const currentQuotes = [...quotes];
+    // Only include quotes section if there are quotes
+    const fullContent = currentQuotes.length > 0
+      ? `\n\n${currentQuotes.map(quote => `> ${quote.text.split('\n').join('\n> ')}`).join('\n\n')}\n\n${input}`
+      : input;
+
+    setInput("");
+    try {
+      clearQuotes();
+      await append({
+        content: fullContent,
+        role: "user",
+        annotations: [
+          { "input": input },
+          { "quotes": currentQuotes },
+        ]
+      });
+    } catch (error) {
+      console.error("Error appending message:", error);
+    }
+  };
+
   const onKeyPress = async (
     event: React.KeyboardEvent<HTMLTextAreaElement>
   ) => {
@@ -73,31 +96,13 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
 
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
-
-      const currentQuotes = [...quotes]; // 备份当前 quotes
-      setInput("");
-      // debugger;
-      try {
-        // 提交消息，包括 quoted 数据
-        await append({
-          content: input + "|||" + JSON.stringify(currentQuotes),
-          role: "user",
-        });
-
-        // 清空 quotes
-        clearQuotes();
-      } catch (error) {
-        console.error("Error appending message:", error);
-      }
+      await handleMessageSubmit(event);
     }
   };
 
-  const onSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-
-    if (input.length > 0) {
-      handleSubmit(event);
-    }
+    await handleMessageSubmit(event);
   };
 
   const onClickStop = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -126,17 +131,17 @@ export const ChatAIInput: FC<ChatAIInputProps> = ({
               {(quotes || []).map((quote, index) => (
                 <div
                   key={quote.id}
-                  className="flex justify-between items-center bg-gray-100 p-2 mb-1 rounded-md shadow-md"
+                  className="flex justify-between items-center bg-gray-50 dark:bg-gray-900 border-2 border-primary/30 dark:border-primary/20 p-2 mb-1 rounded-md shadow-sm"
                 >
                   <span
-                    className="text-sm text-gray-700 cursor-pointer hover:underline"
+                    className="text-sm text-gray-700 dark:text-gray-300 cursor-pointer hover:underline"
                     onClick={() => (window as any).scrollToQuote(quote)}
                   >
                     {quote.text}
                   </span>
                   <button
                     type="button"
-                    className="text-red-500"
+                    className="text-red-500 hover:text-red-600 dark:text-red-400 dark:hover:text-red-300"
                     onClick={() =>
                       removeQuote
                         ? removeQuote(index)
