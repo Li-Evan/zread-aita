@@ -47,6 +47,7 @@ export const ChatAIWindow = () => {
 
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const highlightRefs = useRef<{ [key: string]: HTMLDivElement }>({});
+  const messagesEndRef = useRef<HTMLDivElement>(null);
 
   function addQuote(quote: Quote) {
     setQuotes((prevQuotes) => [...(prevQuotes || []), quote]);
@@ -108,6 +109,15 @@ export const ChatAIWindow = () => {
       }
     }
   }, [messages, selectedPdf, selectedModel, user, saveSession]);
+
+  const scrollToBottom = () => {
+    messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
+  };
+
+  // Add this useEffect to scroll when messages change
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages]);
 
   if (isInvalidChat) {
     return (
@@ -324,7 +334,10 @@ export const ChatAIWindow = () => {
   return (
     <div className="w-full h-[calc(100%-65px)] relative flex flex-col overflow-auto">
       {messages.length > 0 ? (
-        <ChatMessages isLoading={isLoading} messages={messages} />
+        <>
+          <ChatMessages isLoading={isLoading} messages={messages} />
+          <div ref={messagesEndRef} />
+        </>
       ) : (
         <div className="flex-1 w-full h-full items-center justify-center flex flex-col space-y-4">
           <PiShootingStarThin
