@@ -332,7 +332,7 @@ export const ChatAIWindow = () => {
   });
 
   return (
-    <div className="w-full h-[calc(100%-65px)] relative flex flex-col overflow-auto">
+    <div className="w-full h-[calc(100%-15px)] relative flex flex-col overflow-auto">
       {messages.length > 0 ? (
         <>
           <ChatMessages isLoading={isLoading} messages={messages} />

@@ -12,7 +12,7 @@ export const ChatPdfViewer = () => {
     <>
       {selectedPdf ? (
         <Worker workerUrl="https://unpkg.com/pdfjs-dist@3.4.120/build/pdf.worker.min.js">
-          <div className="w-full h-[calc(100%-65px)]">
+          <div className="w-full h-[calc(100%-15px)]">
             <Viewer fileUrl={selectedPdf.url} />
           </div>
         </Worker>
