@@ -13,26 +13,31 @@ export async function POST(req: Request) {
   let submittedModel = model as Model;
   if (!submittedModel?.key) {
     submittedModel = {
-      key: "gpt-3.5-turbo",
-      name: "gpt-3.5",
-      provider: "OpenAI"
+      // key: "gpt-3.5-turbo",
+      // name: "gpt-3.5",
+      // provider: "OpenAI"
+      key: "gemini-1.5-pro",
+      name: "gemini-1.5-pro",
+      provider: "Google"
     }
   }
 
   const submittedSettings = settings as Settings;
 
   // Format chat history
-  const chatHistoryString = messages
+  const chatHistory = messages
     .slice(0, messages.length - 1)
-    .map(formatMessage)
-    .join("\n");
+    .map(message => ({
+      role: message.role,
+      content: message.content
+    }));
 
   const input = messages[messages.length - 1];
 
   // Prepare the request body for Flask server
   const requestBody = {
     question: input.content,
-    chat_history: chatHistoryString,
+    chat_history: chatHistory,
     pdf: pdf,
     model: submittedModel,
     settings: submittedSettings
