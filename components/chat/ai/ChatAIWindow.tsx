@@ -52,6 +52,7 @@ export const ChatAIWindow = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [currentSelection, setCurrentSelection] = useState<Quote | null>(null);
   const [selectionPosition, setSelectionPosition] = useState<{ x: number, y: number } | null>(null);
+  const [randomizedQuestions, setRandomizedQuestions] = useState<string[]>([]);
 
   function addQuote(quote: Quote) {
     setQuotes((prevQuotes) => [...(prevQuotes || []), quote]);
@@ -114,6 +115,16 @@ export const ChatAIWindow = () => {
   useEffect(() => {
     clearQuotes();
   }, [selectedPdf?.id]); // Only trigger when PDF ID changes
+
+  // Add this useEffect to set randomized questions when selectedPdf changes
+  useEffect(() => {
+    if (selectedPdf?.preset_questions) {
+      const shuffled = [...selectedPdf.preset_questions]
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+      setRandomizedQuestions(shuffled);
+    }
+  }, [selectedPdf]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
@@ -399,18 +410,15 @@ export const ChatAIWindow = () => {
                 Choose a question to ask:
               </span>
               <div className="space-y-1">
-                {selectedPdf.preset_questions
-                  .sort(() => 0.5 - Math.random())
-                  .slice(0, 3)
-                  .map((question, index) => (
-                    <button
-                      key={index}
-                      className="text-blue hover:underline block w-full px-4 py-2 mb-2 text-left"
-                      onClick={() => handleQuestionClick(question)}
-                    >
-                      {question}
-                    </button>
-                  ))}
+                {randomizedQuestions.map((question, index) => (
+                  <button
+                    key={index}
+                    className="text-blue hover:underline block w-full px-4 py-2 mb-2 text-left"
+                    onClick={() => handleQuestionClick(question)}
+                  >
+                    {question}
+                  </button>
+                ))}
               </div>
             </div>
           ) : (
