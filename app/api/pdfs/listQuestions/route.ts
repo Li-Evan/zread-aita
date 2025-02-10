@@ -11,9 +11,6 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: 'PDF ID is required' }, { status: 400 });
     }
 
-    // Log the document ID for debugging
-    console.log("PDF ID:", pdfId);
-
     // Query the 'documents' table for the document where the metadata contains the specified 'id'
     const { data: pdf, error } = await supabase
       .from('pdf')
@@ -30,8 +27,6 @@ export async function GET(req: Request) {
     if (!pdf) {
       return NextResponse.json({ error: 'PDF not found' }, { status: 404 });
     }
-
-    console.info("Preset questions: ", pdf.preset_questions)
 
     // Return the questions associated with the pdf
     return NextResponse.json({

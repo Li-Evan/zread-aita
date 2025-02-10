@@ -25,9 +25,7 @@ export const pdfOptionGraphic = {
 
 export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   const { refreshPdfs, selectedPdf, setSelectedPdf } = usePdfs();
-  const { selectedModel, setSelectedModel } = useModels();
-  const { refreshSession } = useChatSessions();
-  const { refreshChatId } = useChat();
+  const { resetChat } = useChat();
   const { user } = useAuth();
 
   const [isDeleting, setIsDeleting] = useState(false);
@@ -40,9 +38,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
     event.stopPropagation();
 
     if (selectedPdf?.id === pdf.id) {
-      // 删除当前对话的文档
-      // refreshChatId();
-      refreshSession(user, pdf.id, selectedModel);
+      resetChat();
     }
     setIsDeleting(true);
 
@@ -73,26 +69,12 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   const onClickOption = async (event: React.MouseEvent<HTMLDivElement>) => {
     event.preventDefault();
     if (!pdf.preset_questions) {
-      //
-
-      // const response = await axios.get("/api/pdfs/listQuestions?id=" + pdf.id );
-
-
-      // const response = await listPdfsQuestions(pdf.id);
-      // console.log("embdding response", response)
-      // if (response.status !== 200) {
-      //   toast("Failed to embed PDFs", {
-      //     description: response.data.error,
-      //   });
-      // }
       try {
         const preset_questions = await listPresetQuestions(pdf.id);
         pdf.preset_questions = preset_questions;
-        console.debug("Preset questions", preset_questions);
       } catch (err) {
         console.error("List preset questions error: ", err)
       }
-
     }
     setSelectedPdf(pdf);
     console.log("selected", pdf);

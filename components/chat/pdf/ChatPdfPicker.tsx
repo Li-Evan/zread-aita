@@ -22,11 +22,8 @@ export const ChatPdfPicker = () => {
 
   const onPdfSelect = (value: string) => {
     const pdf = pdfs.find((pdf) => pdf.url === value);
-// debugger;
     if (pdf) {
       setSelectedPdf(pdf);
-
-      // console.log("setSelectedPdf", pdf);
     }
   };
 

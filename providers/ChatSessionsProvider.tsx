@@ -13,6 +13,7 @@ import { supabase } from "@/db/data/supabase";
 import { Message } from "ai";
 import { User } from "@/context/AuthContext";
 import { Model } from "@/types";
+import { getStorageKey } from "@/lib/utils/storage";
 
 // 定义全局计时器
 let uniqueSaveTimeout: NodeJS.Timeout | null = null;
@@ -54,11 +55,6 @@ export const useChatSessions = () => {
 export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
   children,
 }) => {
-  // 获取存储键
-  const getStorageKey = (user: User, pdfId: string) => {
-    return user?.id ? `chat_session_${user.id}_${pdfId}` : null;
-  };
-
   // 初始化会话数据：从数据库加载所有会话并写入 localStorage
   const initializeSessions = async (user: User) => {
     if (!user?.id) return;
@@ -96,6 +92,7 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
     model: Model | undefined,
     messages: Message[]
   ) => {
+    // note messages of array(0) will also be saved
     if (!pdfId || !messages || !user?.id) return;
 
     const storageKey = getStorageKey(user, pdfId);
@@ -114,6 +111,14 @@ export const ChatSessionsProvider: FC<PropsWithChildren<{}>> = ({
           { onConflict: "user_id,pdf_id" }
         )
         .select("*");
+
+      console.log("[ChatSessionsProvider] Saving session:", {
+        user_id: user.id,
+        pdf_id: pdfId,
+        model: model,
+        messages: messages,
+        updated_at: new Date().toISOString(),
+      });
 
       if (error) {
         console.error("Error saving session:", error.message);

@@ -18,7 +18,7 @@ import { useAuth } from "@/context/AuthContext";
 import { useChatSessions } from "./ChatSessionsProvider";
 
 interface ChatContextProps extends UseChatHelpers {
-  refreshChatId: () => void;
+  resetChat: () => void;
 }
 
 const ChatContext = createContext<ChatContextProps | undefined>(undefined);
@@ -64,7 +64,7 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
   };
 
   // 刷新 chatId 并清空当前对话记录
-  const refreshChatId = () => {
+  const resetChat = () => {
     // debugger;
     const storageKey = getStorageKey();
     if (storageKey) {
@@ -83,9 +83,9 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
   const value = useMemo(
     () => ({
       ...chat,
-      refreshChatId,
+      resetChat,
     }),
-    [chat, refreshChatId]
+    [chat, resetChat]
   );
 
   return <ChatContext.Provider value={value}>{children}</ChatContext.Provider>;

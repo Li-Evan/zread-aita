@@ -19,7 +19,6 @@ export const chatMessageGraphic = {
 };
 
 const prepareReferencesLinks = (references: { [key: number]: number[] } | undefined) => {
-  console.log('References:', references);
   if (!references || typeof references !== 'object') {
     return '';
   }
@@ -58,8 +57,6 @@ const prepareReferencesLinks = (references: { [key: number]: number[] } | undefi
   };
 
   const pageNumbers = [...new Set(Object.values(references).flat())].sort((a, b) => a - b);
-  console.log('Page numbers:', pageNumbers);
-
   return (
     <>
       {pageNumbers.length > 0 && (

@@ -12,6 +12,7 @@ import { colors } from "@/lib/consts";
 import { useChat } from "@/providers/ChatProvider";
 import { useAuth } from "@/context/AuthContext";
 import { Quote } from "lucide-react";
+import { getStorageKey } from "@/lib/utils/storage";
 
 export const chatAIWindowGraphic = {
   size: 40,
@@ -42,7 +43,7 @@ export const ChatAIWindow = () => {
     isLoading,
     stop,
     error,
-    refreshChatId,
+    resetChat,
   } = useChat();
   const { user, isUserLoaded } = useAuth();
 
@@ -60,10 +61,6 @@ export const ChatAIWindow = () => {
   }
 
   const isInvalidChat = !selectedPdf;
-
-  const getStorageKey = () =>
-    selectedPdf && user ? `chat_session_${user.id}_${selectedPdf.id}` : null;
-
   // 从服务器恢复会话数据并存入 localStorage
   useEffect(() => {
     if (user) {
@@ -82,11 +79,12 @@ export const ChatAIWindow = () => {
 
   // 初始化会话数据，从 localStorage 恢复
   useEffect(() => {
-    const storageKey = getStorageKey();
+    const storageKey = getStorageKey(user, selectedPdf?.id || null);
 
     if (storageKey) {
       const savedData = localStorage.getItem(storageKey);
       if (savedData) {
+        console.log("[ChatAIWindow] Restoring session from localStorage:", savedData);        
         const parsedData = JSON.parse(savedData);
         if (parsedData.messages) setMessages(parsedData.messages);
         if (parsedData.selectedModel)
@@ -97,21 +95,20 @@ export const ChatAIWindow = () => {
 
   // 当 messages、selectedPdf 或 selectedModel 更新时保存会话到 localStorage 和服务器
   useEffect(() => {
-    const storageKey = getStorageKey();
+    const storageKey = getStorageKey(user, selectedPdf?.id || null);
 
     if (storageKey) {
-      const dataToSave = {
-        messages,
-        selectedModel,
-      };
-
-      localStorage.setItem(storageKey, JSON.stringify(dataToSave));
-
+      console.log("[ChatAIWindow] Saving session to localStorage:", {
+        user_id: user?.id,
+        pdf_id: selectedPdf?.id,
+        model: selectedModel,
+        messages: messages
+      });
       if (user && selectedPdf) {
         saveSession(user, selectedPdf.id, selectedModel, messages);
       }
     }
-  }, [messages, selectedPdf, selectedModel, user, saveSession]);
+  }, [messages, selectedModel, user, saveSession]);
 
   // Add this useEffect to clear quotes when PDF changes
   useEffect(() => {
@@ -430,7 +427,7 @@ export const ChatAIWindow = () => {
         isLoading={isLoading}
         stop={stop}
         error={error}
-        resetChat={refreshChatId}
+        resetChat={resetChat}
         quotes={quotes} // 确保这里传入的值不为 undefined
         clearQuotes={clearQuotes}
         setQuotes={setQuotes}
