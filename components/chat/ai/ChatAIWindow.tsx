@@ -113,6 +113,11 @@ export const ChatAIWindow = () => {
     }
   }, [messages, selectedPdf, selectedModel, user, saveSession]);
 
+  // Add this useEffect to clear quotes when PDF changes
+  useEffect(() => {
+    clearQuotes();
+  }, [selectedPdf?.id]); // Only trigger when PDF ID changes
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "auto" });
   };
