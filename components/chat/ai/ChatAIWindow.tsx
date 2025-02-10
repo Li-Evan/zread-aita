@@ -400,12 +400,12 @@ export const ChatAIWindow = () => {
               </span>
               <div className="space-y-1">
                 {selectedPdf.preset_questions
-                  .sort(() => 0.5 - Math.random()) // Shuffle array
-                  .slice(0, 3) // Take first 3 elements
+                  .sort(() => 0.5 - Math.random())
+                  .slice(0, 3)
                   .map((question, index) => (
                     <button
                       key={index}
-                      className="text-blue hover:underline"
+                      className="text-blue hover:underline block w-full px-4 py-2 mb-2 text-left"
                       onClick={() => handleQuestionClick(question)}
                     >
                       {question}
