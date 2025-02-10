@@ -11,6 +11,7 @@ import { PiShootingStarThin } from "react-icons/pi";
 import { colors } from "@/lib/consts";
 import { useChat } from "@/providers/ChatProvider";
 import { useAuth } from "@/context/AuthContext";
+import { Quote } from "lucide-react";
 
 export const chatAIWindowGraphic = {
   size: 40,
@@ -48,6 +49,8 @@ export const ChatAIWindow = () => {
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const highlightRefs = useRef<{ [key: string]: HTMLDivElement }>({});
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const [currentSelection, setCurrentSelection] = useState<Quote | null>(null);
+  const [selectionPosition, setSelectionPosition] = useState<{ x: number, y: number } | null>(null);
 
   function addQuote(quote: Quote) {
     setQuotes((prevQuotes) => [...(prevQuotes || []), quote]);
@@ -119,6 +122,59 @@ export const ChatAIWindow = () => {
     scrollToBottom();
   }, [messages]);
 
+  // Add this function to handle the quote button click
+  const handleQuoteClick = () => {
+    if (currentSelection) {
+      addQuote(currentSelection);
+      setCurrentSelection(null);
+      setSelectionPosition(null);
+      window.getSelection()?.removeAllRanges();
+    }
+  };
+
+  // Replace the existing mouseup event listener
+  useEffect(() => {
+    const handleMouseUp = (event: MouseEvent) => {
+      // Small delay to ensure selection is complete
+      setTimeout(() => {
+        const selection = window.getSelection();
+        const selectedText = selection?.toString().trim();
+        
+        // Check if there's any text selected
+        if (selectedText) {
+          const selectedInfo = getSelectionInfo();
+          if (selectedInfo) {
+            setCurrentSelection(selectedInfo);
+            setSelectionPosition({
+              x: event.clientX,
+              y: event.clientY - 10
+            });
+          }
+        } else {
+          setCurrentSelection(null);
+          setSelectionPosition(null);
+        }
+      }, 10);
+    };
+
+    // Add click handler to close the quote button when clicking elsewhere
+    const handleClickOutside = (event: MouseEvent) => {
+      const target = event.target as HTMLElement;
+      if (!target.closest('.quote-button')) {
+        setCurrentSelection(null);
+        setSelectionPosition(null);
+      }
+    };
+
+    document.addEventListener("mouseup", handleMouseUp);
+    document.addEventListener("click", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("mouseup", handleMouseUp);
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
+
   if (isInvalidChat) {
     return (
       <ChatAIInvalidChatPlaceholder
@@ -140,49 +196,46 @@ export const ChatAIWindow = () => {
     }, 500);
   };
 
+  // Modify getSelectionInfo to be more reliable
   function getSelectionInfo(): Quote | null {
     const selection = window.getSelection();
-    if (selection && selection.rangeCount > 0) {
-      const range = selection.getRangeAt(0);
-      const selectedText = selection.toString();
+    if (!selection || selection.rangeCount === 0) return null;
 
-      if (selectedText) {
-        const rect = range.getBoundingClientRect();
-        const pages = Array.from(document.querySelectorAll(".rpv-core__inner-page"));
-        for (const pageElement of pages) {
-          const pageRect = pageElement.getBoundingClientRect();
+    const range = selection.getRangeAt(0);
+    const selectedText = selection.toString().trim();
 
-          // 检查选区是否与页面重叠
-          if (
-            rect.bottom > pageRect.top &&
-            rect.top < pageRect.bottom &&
-            rect.right > pageRect.left &&
-            rect.left < pageRect.right
-          ) {
-            // 计算选区相对于页面的坐标
-            const top = Math.max(0, rect.top - pageRect.top);
-            const left = Math.max(0, rect.left - pageRect.left);
-            const bottom = Math.min(
-              pageRect.height,
-              rect.bottom - pageRect.top
-            );
-            const right = Math.min(pageRect.width, rect.right - pageRect.left);
+    if (!selectedText) return null;
 
-            const width = right - left;
-            const height = bottom - top;
+    const rect = range.getBoundingClientRect();
+    const pages = Array.from(document.querySelectorAll(".rpv-core__inner-page"));
+    
+    for (const pageElement of pages) {
+      const pageRect = pageElement.getBoundingClientRect();
 
-            // 返回第一个匹配的页面信息
-            return {
-              id: Math.random().toString(36).substring(2, 9), // 唯一标识符
-              text: selectedText,
-              page: pageElement.getAttribute("aria-label") || null, // 页面编号
-              top,
-              left,
-              width,
-              height,
-            };
-          }
-        }
+      // Check if selection intersects with this page
+      if (
+        rect.bottom >= pageRect.top &&
+        rect.top <= pageRect.bottom &&
+        rect.right >= pageRect.left &&
+        rect.left <= pageRect.right
+      ) {
+        const top = Math.max(0, rect.top - pageRect.top);
+        const left = Math.max(0, rect.left - pageRect.left);
+        const bottom = Math.min(pageRect.height, rect.bottom - pageRect.top);
+        const right = Math.min(pageRect.width, rect.right - pageRect.left);
+
+        const width = right - left;
+        const height = bottom - top;
+
+        return {
+          id: Math.random().toString(36).substring(2, 9),
+          text: selectedText,
+          page: pageElement.getAttribute("aria-label") || null,
+          top,
+          left,
+          width,
+          height,
+        };
       }
     }
     return null;
@@ -303,36 +356,28 @@ export const ChatAIWindow = () => {
     event.preventDefault(); // 阻止默认右键菜单行为
   });
 
-  // 限制选中文本功能只在 class="rpv-core__text-layer" 内生效
-  document.addEventListener("mouseup", (event) => {
-    // 检查是否点击在指定 class 的元素内
-    const targetElement = (event?.target as any).closest(
-      ".rpv-core__text-layer"
-    );
-    if (targetElement) {
-      // 获取选中文本
-      const selectedInfo = getSelectionInfo();
-      console.log(`Selected info: ${selectedInfo?.page}`);
-
-      // const selectedText = getSelectedText();
-      const selectedText = selectedInfo?.text;
-      if (selectedText) {
-        // 在控制台输出选中的文本
-        console.log(`Selected text: ${selectedText}`);
-
-        // 取消选中文本
-        const selection = window.getSelection();
-
-        addQuote(selectedInfo);
-        selection?.removeAllRanges();
-
-        // selection?.removeAllRanges(); // 取消选中的文本
-      }
-    }
-  });
-
   return (
     <div className="w-full h-[calc(100%-15px)] relative flex flex-col overflow-auto">
+      {/* Add the floating quote button */}
+      {currentSelection && selectionPosition && (
+        <div
+          className="quote-button fixed z-[1001] bg-white dark:bg-gray-800 shadow-lg rounded-md"
+          style={{
+            left: `${selectionPosition.x}px`,
+            top: `${selectionPosition.y}px`,
+            transform: 'translate(-50%, -100%)'
+          }}
+        >
+          <button
+            onClick={handleQuoteClick}
+            className="px-3 py-1.5 text-sm hover:bg-gray-100 dark:hover:bg-gray-700 rounded-md flex items-center gap-2"
+          >
+            <Quote className="h-4 w-4" />
+            Quote
+          </button>
+        </div>
+      )}
+
       {messages.length > 0 ? (
         <>
           <ChatMessages isLoading={isLoading} messages={messages} />
