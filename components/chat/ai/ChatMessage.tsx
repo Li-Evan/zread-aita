@@ -26,15 +26,33 @@ const prepareReferencesLinks = (references: { [key: number]: number[] } | undefi
 
   const scrollToPage = (pageNum: number) => {
     console.log(`Attempting to scroll to page: ${pageNum}`);
-    const pageContainers = document.querySelectorAll(".rpv-core__inner-page-container");
+    const pdfContainer = document.querySelector(".rpv-core__inner-pages") as HTMLElement;
+    
+    if (pdfContainer) {
+      const targetPage = document.querySelector(
+        `.rpv-core__inner-page[aria-label="Page ${pageNum}"]`
+      ) as HTMLElement;
 
-    if (pageNum > 0 && pageNum <= pageContainers.length) {
-      const parentContainer = pageContainers[pageNum - 1];
-      if (parentContainer) {
-        const targetPage = parentContainer.querySelector(".rpv-core__inner-page");
-        if (targetPage) {
-          targetPage.scrollIntoView({ behavior: "smooth", block: "start" });
-        }
+      if (targetPage) {
+        const transformY = parseFloat(
+          targetPage.style.transform.match(/translateY\(([^)]+)px\)/)?.[1] || "0"
+        );
+        const scrollTop = targetPage.offsetTop + transformY;
+
+        pdfContainer.scrollTo({
+          top: scrollTop,
+          behavior: "smooth"
+        });
+      } else {
+        // Fallback: estimate position if page element not found
+        const anyPage = document.querySelector(".rpv-core__inner-page") as HTMLElement;
+        const pageHeight = anyPage ? anyPage.getBoundingClientRect().height : 842;
+        const estimatedPosition = (pageNum - 1) * pageHeight;
+        
+        pdfContainer.scrollTo({
+          top: estimatedPosition,
+          behavior: "smooth"
+        });
       }
     }
   };
