@@ -4,7 +4,12 @@ export const defaultModels: Model[] = [
   {
     key: "gemini-1.5-pro",
     name: "gemini-1.5-pro",
-    provider: "HKBU GenAI"
+    provider: "HKBU"
+  },
+  {
+    key: "gemini-2.0-flash-001",
+    name: "gemini-2.0-flash-001",
+    provider: "Google"
   },
   // {
   //   name: "gpt-4",

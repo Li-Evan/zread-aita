@@ -18,7 +18,7 @@ export async function POST(req: Request) {
       // provider: "OpenAI"
       key: "gemini-1.5-pro",
       name: "gemini-1.5-pro",
-      provider: "HKBU GenAI"
+      provider: "HKBU"
     }
   }
 
