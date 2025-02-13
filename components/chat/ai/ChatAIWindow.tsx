@@ -19,13 +19,13 @@ export const chatAIWindowGraphic = {
 };
 
 export interface Quote {
-  id: string; // 唯一标识符
-  text: string; // 选中的文本
-  page: string | null; // 页面编号，可能为空
-  top: number; // 选中区域的顶部位置
-  left: number; // 选中区域的左侧位置
-  width: number; // 选中区域的宽度
-  height: number; // 选中区域的高度
+  id: string;
+  text: string;
+  page: number;
+  top: number;
+  left: number;
+  width: number;
+  height: number;
 }
 
 export const ChatAIWindow = () => {
@@ -240,10 +240,14 @@ export const ChatAIWindow = () => {
         const width = right - left;
         const height = bottom - top;
 
+        // Extract page number from aria-label (e.g., "Page 1" -> 1)
+        const pageLabel = pageElement.getAttribute("aria-label") || "";
+        const pageNumber = parseInt(pageLabel.replace("Page ", "")) || 1;
+
         return {
           id: Math.random().toString(36).substring(2, 9),
           text: selectedText,
-          page: pageElement.getAttribute("aria-label") || null,
+          page: pageNumber,
           top,
           left,
           width,
@@ -256,7 +260,7 @@ export const ChatAIWindow = () => {
 
   function highlightSelection(quote: Quote) {
     const pageElement = document.querySelector(
-      `.rpv-core__inner-page[aria-label="${quote.page}"]`
+      `.rpv-core__inner-page[aria-label="Page ${quote.page}"]`
     ) as HTMLElement;
 
     if (pageElement) {
@@ -313,7 +317,7 @@ export const ChatAIWindow = () => {
     const pdfContainer = document.querySelector(".rpv-core__inner-pages") as HTMLElement;
     if (pdfContainer) {
       const targetPage = document.querySelector(
-        `.rpv-core__inner-page[aria-label="${quote.page}"]`
+        `.rpv-core__inner-page[aria-label="Page ${quote.page}"]`
       ) as HTMLElement;
 
       if (targetPage) {
@@ -323,8 +327,7 @@ export const ChatAIWindow = () => {
         const anyPage = document.querySelector(".rpv-core__inner-page") as HTMLElement;
         const pageHeight = anyPage ? anyPage.getBoundingClientRect().height : 842;
         
-        const pageNumber = parseInt(quote.page?.replace('Page ', '') || '1');
-        const estimatedPosition = (pageNumber - 1) * pageHeight;
+        const estimatedPosition = (quote.page - 1) * pageHeight;
         
         pdfContainer.scrollTo({
           top: estimatedPosition,
@@ -336,7 +339,7 @@ export const ChatAIWindow = () => {
 
         const tryHighlightAfterScroll = () => {
           const pageElement = document.querySelector(
-            `.rpv-core__inner-page[aria-label="${quote.page}"]`
+            `.rpv-core__inner-page[aria-label="Page ${quote.page}"]`
           ) as HTMLElement;
           
           const textLayer = pageElement?.querySelector(".rpv-core__text-layer");

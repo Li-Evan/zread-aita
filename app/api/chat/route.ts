@@ -1,5 +1,4 @@
 import { Model, Settings } from "@/types";
-import { formatMessage } from "@/lib/ai/helpers";
 import { openai } from '@ai-sdk/openai';
 import { generateId, createDataStreamResponse, streamText } from 'ai';
 
@@ -29,10 +28,13 @@ export async function POST(req: Request) {
     .slice(0, messages.length - 1)
     .map(message => ({
       role: message.role,
-      content: message.content
+      content: message.content,
     }));
 
   const input = messages[messages.length - 1];
+  // Extract quotes and user input from annotations
+  const quotes = input.annotations?.find(annotation => 'quotes' in annotation)?.quotes || [];
+  const userInput = input.annotations?.find(annotation => 'input' in annotation)?.input || input.content;
 
   // Prepare the request body for Flask server
   const requestBody = {
@@ -40,7 +42,12 @@ export async function POST(req: Request) {
     chat_history: chatHistory,
     pdf: pdf,
     model: submittedModel,
-    settings: submittedSettings
+    settings: submittedSettings,
+    user_input: userInput,
+    quotes: quotes.map(quote => ({
+      text: quote.text,
+      page: quote.page,
+    }))
   };
 
   // Check if FLASK_SERVER_URL exists and make the appropriate call
