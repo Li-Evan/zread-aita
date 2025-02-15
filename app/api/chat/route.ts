@@ -52,24 +52,55 @@ export async function POST(req: Request) {
 
   // Check if FLASK_SERVER_URL exists and make the appropriate call
   if (process.env.FLASK_SERVER_URL) {
-    // Query Flask server
-    const flaskResponse = await fetch(`${process.env.FLASK_SERVER_URL}/chat`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(requestBody),
-    });
+    try {
+      const response = await fetch(process.env.FLASK_SERVER_URL + '/chat', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(requestBody),
+      });
 
-    return new Response(flaskResponse.body, {
-      status: flaskResponse.status,
-      headers: {
-        'Content-Type': 'text/event-stream',
-        'Cache-Control': 'no-cache',
-        'Connection': 'keep-alive',
-        'x-vercel-ai-data-stream': 'v1'
-      },
-    });
+      if (!response.ok) {
+        const errorText = await response.text();
+        // Log the full error for debugging
+        console.error('Flask server error:', {
+          status: response.status,
+          statusText: response.statusText,
+          fullError: errorText,
+          requestBody
+        });
+
+        const errorMessage = errorText.includes('DOCTYPE') 
+          ? 'Server error occurred. Please try again.' 
+          : errorText;
+        return new Response(JSON.stringify({ error: errorMessage }), {
+          status: response.status,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+
+      const data = await response.json();
+      return new Response(JSON.stringify(data), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch (error) {
+      // Log the caught error
+      console.error('Chat API error:', {
+        error: error.message,
+        stack: error.stack,
+        requestBody
+      });
+
+      return new Response(
+        JSON.stringify({ 
+          error: 'Failed to connect to the server. Please try again later.' 
+        }), {
+          status: 500,
+          headers: { 'Content-Type': 'application/json' },
+        }
+      );
+    }
   }
 
   // If no FLASK_SERVER_URL, use direct OpenAI streaming
