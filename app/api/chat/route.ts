@@ -15,9 +15,13 @@ export async function POST(req: Request) {
       // key: "gpt-3.5-turbo",
       // name: "gpt-3.5",
       // provider: "OpenAI"
-      key: "gemini-1.5-pro",
-      name: "gemini-1.5-pro",
-      provider: "HKBU"
+      // key: "gemini-1.5-pro",
+      // name: "gemini-1.5-pro",
+      // provider: "HKBU"
+      key: "gemini-2.0-flash-001",
+      name: "gemini-2.0-flash-001",
+      provider: "Google"
+
     }
   }
 
@@ -63,6 +67,7 @@ export async function POST(req: Request) {
 
       if (!response.ok) {
         const errorText = await response.text();
+        const errorMessage = 'An error occurred while processing your request. Please try again later.';
         // Log the full error for debugging
         console.error('Flask server error:', {
           status: response.status,
@@ -71,18 +76,20 @@ export async function POST(req: Request) {
           requestBody
         });
 
-        const errorMessage = errorText.includes('DOCTYPE') 
-          ? 'Server error occurred. Please try again.' 
-          : errorText;
         return new Response(JSON.stringify({ error: errorMessage }), {
           status: response.status,
           headers: { 'Content-Type': 'application/json' },
         });
       }
 
-      const data = await response.json();
-      return new Response(JSON.stringify(data), {
-        headers: { 'Content-Type': 'application/json' },
+      return new Response(response.body, {
+        status: response.status,
+        headers: {
+          'Content-Type': 'text/event-stream',
+          'Cache-Control': 'no-cache',
+          'Connection': 'keep-alive',
+          'x-vercel-ai-data-stream': 'v1'
+        },
       });
     } catch (error) {
       // Log the caught error
@@ -93,12 +100,12 @@ export async function POST(req: Request) {
       });
 
       return new Response(
-        JSON.stringify({ 
-          error: 'Failed to connect to the server. Please try again later.' 
+        JSON.stringify({
+          error: 'Failed to connect to the server. Please try again later.'
         }), {
-          status: 500,
-          headers: { 'Content-Type': 'application/json' },
-        }
+        status: 500,
+        headers: { 'Content-Type': 'application/json' },
+      }
       );
     }
   }
