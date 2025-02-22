@@ -8,24 +8,51 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { username, password } = await req.json();
-  // const db = await openDB();
-  const hashedPassword = await bcrypt.hash(password, 10);
+  const { username, password, secretCode } = await req.json();
+  
+  // Check secret code first
+  if (secretCode !== 'greedisgood') {
+    return NextResponse.json(
+      { error: 'Invalid secret code' },
+      { status: 403 }
+    );
+  }
 
   try {
-    // const stmt = db.prepare('INSERT INTO users (username, password) VALUES (?, ?)');
-    // stmt.run(username, hashedPassword);
+    // Check if username already exists
+    const { data: existingUser } = await supabase
+      .from("users")
+      .select("username")
+      .eq("username", username)
+      .single();
+
+    if (existingUser) {
+      return NextResponse.json(
+        { error: 'Username already exists' },
+        { status: 400 }
+      );
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
     const { data, error } = await supabase.from("users").insert({
       username: username,
       password: hashedPassword,
     });
+
     if (error) {
       console.error(error);
-    } else {
-      console.log(data);
+      return NextResponse.json(
+        { error: 'Failed to register user' },
+        { status: 500 }
+      );
     }
-    return NextResponse.json({ message: 'User registered' });
+
+    return NextResponse.json({ message: 'User registered successfully' });
   } catch (error) {
-    return NextResponse.json({ error: 'User already exists' }, { status: 400 });
+    return NextResponse.json(
+      { error: 'An unexpected error occurred' },
+      { status: 500 }
+    );
   }
 }
