@@ -137,7 +137,7 @@ export default function SignInPage() {
 
         <div className="text-center pt-2">
           <p className="text-gray-600 dark:text-gray-300">
-            Don't have an account?{" "}
+            Don&apos;t have an account?{" "}
             <Link href="/register" className="text-blue-600 dark:text-blue-400 hover:underline">
               Register
             </Link>
