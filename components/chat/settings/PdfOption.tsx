@@ -42,13 +42,17 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
     }
     setIsDeleting(true);
 
-    const response = await deletePdf(pdf.id);
-    if (response.error) {
+    try {
+      await deletePdf(pdf.id);
+      toast(`Deleted file`, {
+        description: `Deleted ${pdf.name}`,
+      });
+      await refreshPdfs();
+    } catch (error) {
       toast(`Error deleting file`, {
-        description: response.error,
+        description: error instanceof Error ? error.message : 'Unknown error',
       });
       setIsDeleting(false);
-      return;
     }
 
     // We don't really delete the pdf, only mark as deleted. This is safer.
@@ -60,10 +64,6 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
     //   setIsDeleting(false);
     //   return;
     // }
-    toast(`Deleted file`, {
-      description: `Deleted ${pdf.name}`,
-    });
-    await refreshPdfs();
   };
 
   const onClickOption = async (event: React.MouseEvent<HTMLDivElement>) => {
@@ -104,11 +104,11 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   return (
     <>
       <div
-        className="text-[0.7rem] flex justify-between space-x-1 items-center hover:cursor-pointer hover:bg-accent p-1 rounded-md min-w-0"
+        className="text-[0.7rem] grid grid-cols-[1fr,auto] gap-2 items-start hover:cursor-pointer hover:bg-accent p-1 rounded-md"
         onClick={onClickOption}
       >
         {user?.role === "teacher" && isEditing ? (
-          <form onSubmit={handleNameSubmit} className="flex-1" onClick={e => e.stopPropagation()}>
+          <form onSubmit={handleNameSubmit} className="w-full" onClick={e => e.stopPropagation()}>
             <Input
               value={newName}
               onChange={(e) => setNewName(e.target.value)}
@@ -118,18 +118,15 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
             />
           </form>
         ) : (
-          <span 
-            className="truncate overflow-hidden flex-1" 
-            title={pdf.name}
-          >
+          <div className="break-words hyphens-auto pr-1 leading-tight">
             {pdf.name}
-          </span>
+          </div>
         )}
         
         {user?.role === "teacher" && (
-          <div className="flex space-x-1 flex-shrink-0">
+          <div className="flex items-start space-x-1 flex-shrink-0 flex-nowrap min-w-[56px] justify-end pt-0.5">
             <Button
-              className="text-primary w-5 hover:text-blue-500 hover:cursor-pointer transition-all z-10"
+              className="text-primary w-5 h-5 p-0 hover:text-blue-500 hover:cursor-pointer transition-all z-10"
               onClick={handleEditClick}
               variant="ghost"
               size="icon"
@@ -138,7 +135,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
             </Button>
             <Button
               className={cn(
-                "text-primary w-5 hover:text-red-500 hover:cursor-pointer transition-all z-10",
+                "text-primary w-5 h-5 p-0 hover:text-red-500 hover:cursor-pointer transition-all z-10",
                 isDeleting && "opacity-80 pointer-events-none text-red-500"
               )}
               onClick={onClickDelete}
