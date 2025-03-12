@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import axios from "axios";
 import { useAuth } from "@/context/AuthContext"; // 导入 useAuth
 import { Button } from "./ui/button";
+import { triggerPdfRefresh } from "@/lib/utils"; // Import the utility function
 
 export default function LoginModal({
   isOpen,
@@ -31,7 +32,11 @@ export default function LoginModal({
           localStorage.setItem("user", JSON.stringify(user)); // 缓存到 localStorage
 
           setUser(user); // 更新全局用户状态
-
+          
+          // Trigger PDF refresh - this will handle loading PDFs without page reload
+          triggerPdfRefresh();
+          
+          // Call the success callback
           onLoginSuccess(); // 调用父组件传递的登录成功回调
         }
       }

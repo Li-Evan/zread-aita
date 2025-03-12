@@ -11,7 +11,16 @@ export type User = {
   course: {
     course_id: number;
     course_name: string;
-  }
+    course_info?: string;
+    role: number;
+  };
+  courses?: Array<{
+    course_id: number;
+    course_name: string;
+    course_info?: string;
+    role: number;
+  }>;
+  last_selected_course_id?: number;
 } | null;
 
 const AuthContext = createContext<{

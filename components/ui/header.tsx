@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { IconSeparator } from '@/components/ui/icon';
 import { FaArrowRightToBracket } from 'react-icons/fa6';
 import { useAuth } from '@/context/AuthContext'; // 导入 useAuth
-import { LogoutButton } from '@/components/ui/logout-button';
+import { UserMenu } from '@/components/ui/user-menu';
 
 function UserOrLogin() {
   const { user } = useAuth(); // 从全局状态获取用户信息
@@ -15,13 +15,10 @@ function UserOrLogin() {
       <div className="flex items-center gap-4">
         <IconSeparator className="w-6 h-6 text-muted-foreground/50" />
         {user ? (
-          // 如果用户已经登录，显示用户信息
-          <div className="flex items-center gap-2">
-            <span>Welcome, {user.nickname} ({user.role})</span>
-            <LogoutButton />
-          </div>
+          // If user is logged in, show the UserMenu dropdown
+          <UserMenu />
         ) : (
-          // 如果没有登录，显示登录按钮
+          // If not logged in, show login button
           <Button variant="outline" asChild className="-ml-2">
             Login
           </Button>
