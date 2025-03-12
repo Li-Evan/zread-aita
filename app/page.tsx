@@ -3,9 +3,9 @@
 import { useState, useEffect } from "react";
 import { Settings } from "@/components/chat/settings/Settings";
 import { ChatPanel } from "@/components/chat/ChatPanel";
-import LoginModal from "@/components/LoginModal";
 import { useAuth, User } from "@/context/AuthContext";
 import dynamic from "next/dynamic";
+import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 
 // Dynamically import the CourseSelectionPage component
@@ -21,12 +21,27 @@ interface CourseType {
 }
 
 export default function Home() {
-  const [isLoginOpen, setIsLoginOpen] = useState(false);
-  const { user, setUser } = useAuth();
   const [loading, setLoading] = useState(true);
   const [needCourseSelection, setNeedCourseSelection] = useState(false);
+  const { user, isUserLoaded, setUser } = useAuth();
+  const router = useRouter();
 
+  // Separate useEffect for authentication check to ensure it runs first
   useEffect(() => {
+    // Only perform the redirection check after the user state has been loaded from storage
+    if (isUserLoaded && !user) {
+      // User is not logged in, redirect to sign-in page
+      router.push("/sign-in");
+    }
+  }, [user, isUserLoaded, router]);
+
+  // Handle course selection logic in a separate useEffect to avoid conflicts
+  useEffect(() => {
+    // Don't proceed with course logic if user isn't loaded or is null
+    if (!isUserLoaded || !user) {
+      return;
+    }
+
     // Anti-loop safeguard: Check if we've redirected too many times
     try {
       const loopCount = parseInt(sessionStorage.getItem('redirectLoopCount') || '0');
@@ -45,9 +60,6 @@ export default function Home() {
       console.error('Error accessing sessionStorage:', e);
     }
     
-    const storedUser = localStorage.getItem("user");
-    console.log("storedUser", storedUser);
-    
     // Check if we need to force course selection (set by PdfsProvider or UserMenu)
     const needCourseSelectionFlag = localStorage.getItem("needCourseSelection");
     if (needCourseSelectionFlag === "true") {
@@ -62,135 +74,75 @@ export default function Home() {
       return;
     }
     
-    try {
-      if (storedUser) {
-        const userData = JSON.parse(storedUser);
+    // Check if user has selected a course
+    if (user.courses && user.courses.length > 0) {
+      // If user has last_selected_course_id and that course exists
+      if (user.last_selected_course_id) {
+        const selectedCourse = user.courses.find(
+          (course) => course.course_id === user.last_selected_course_id
+        );
         
-        // Validate that userData has the required fields for a User
-        if (
-          userData && 
-          typeof userData === 'object' && 
-          'id' in userData && 
-          'username' in userData && 
-          'nickname' in userData
-        ) {
-          const typedUserData = userData as User;
-          setUser(typedUserData);
-          
-          // Check if user has selected a course
-          if (typedUserData.courses && typedUserData.courses.length > 0) {
-            // If user has last_selected_course_id and that course exists
-            if (typedUserData.last_selected_course_id) {
-              const selectedCourse = typedUserData.courses.find(
-                (course) => course.course_id === typedUserData.last_selected_course_id
-              );
-              
-              if (selectedCourse) {
-                // Course exists, update current course if needed
-                if (!typedUserData.course || typedUserData.course.course_id !== selectedCourse.course_id) {
-                  // Determine role based on the selected course
-                  let role = "guest";
-                  if (selectedCourse.role === 0) {
-                    role = "student";
-                  } else if (selectedCourse.role === 1) {
-                    role = "teacher";
-                  }
-                  
-                  const updatedUser: User = {
-                    ...typedUserData,
-                    role,
-                    course: selectedCourse,
-                  };
-                  
-                  localStorage.setItem("user", JSON.stringify(updatedUser));
-                  setUser(updatedUser);
-                }
-                setNeedCourseSelection(false);
-              } else {
-                // Selected course doesn't exist anymore
-                setNeedCourseSelection(true);
-              }
-            } else {
-              // No last selected course, need to select one
-              setNeedCourseSelection(true);
+        if (selectedCourse) {
+          // Course exists, update current course if needed
+          if (!user.course || user.course.course_id !== selectedCourse.course_id) {
+            // Determine role based on the selected course
+            let role = "guest";
+            if (selectedCourse.role === 0) {
+              role = "student";
+            } else if (selectedCourse.role === 1) {
+              role = "teacher";
             }
-          } else {
-            // No courses available
-            setNeedCourseSelection(true);
+            
+            const updatedUser: User = {
+              ...user,
+              role,
+              course: selectedCourse,
+            };
+            
+            localStorage.setItem("user", JSON.stringify(updatedUser));
+            setUser(updatedUser);
           }
+          setNeedCourseSelection(false);
         } else {
-          setIsLoginOpen(true);
+          // Selected course doesn't exist anymore
+          setNeedCourseSelection(true);
         }
       } else {
-        setIsLoginOpen(true);
+        // No last selected course, need to select one
+        setNeedCourseSelection(true);
       }
-    } catch (e) {
-      console.error("Error parsing user data:", e);
-      setIsLoginOpen(true);
+    } else {
+      // No courses available
+      setNeedCourseSelection(true);
     }
     
     setLoading(false);
-  }, [setUser]);
+  }, [user, isUserLoaded]);
 
-  // 处理登录成功后的状态更新
-  const handleLoginSuccess = () => {
-    setIsLoginOpen(false);
-    
-    try {
-      const userStr = localStorage.getItem("user");
-      if (userStr) {
-        const userData = JSON.parse(userStr);
-        
-        if (
-          userData && 
-          typeof userData === 'object' && 
-          'id' in userData && 
-          'username' in userData && 
-          'nickname' in userData
-        ) {
-          const typedUserData = userData as User;
-          setUser(typedUserData);
-          
-          // Check if user needs to select a course
-          if (typedUserData.courses && typedUserData.courses.length > 0) {
-            if (typedUserData.last_selected_course_id) {
-              const selectedCourse = typedUserData.courses.find(
-                (course) => course.course_id === typedUserData.last_selected_course_id
-              );
-              setNeedCourseSelection(!selectedCourse);
-            } else {
-              setNeedCourseSelection(true);
-            }
-          } else {
-            setNeedCourseSelection(true);
-          }
-        }
-      }
-    } catch (e) {
-      console.error("Error parsing user data:", e);
-    }
-  };
-
-  // If still loading
-  if (loading) {
-    return <div>Loading...</div>;
+  // If user state isn't loaded yet or is loading course data
+  if (!isUserLoaded || (isUserLoaded && user && loading)) {
+    return <div className="flex h-screen items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+        <p>Loading...</p>
+      </div>
+    </div>;
   }
 
-  // If not logged in
+  // If not logged in, we're redirecting via useEffect, show a blank page
   if (!user) {
-    return (
-      <LoginModal
-        isOpen={isLoginOpen}
-        onClose={() => setIsLoginOpen(false)}
-        onLoginSuccess={handleLoginSuccess}
-      />
-    );
+    return <div className="flex h-screen items-center justify-center">
+      <div className="text-center">
+        <div className="animate-spin w-10 h-10 border-4 border-blue-500 border-t-transparent rounded-full mx-auto mb-4"></div>
+        <p>Redirecting to sign-in...</p>
+      </div>
+    </div>;
   }
 
   // If user needs to select a course
   if (needCourseSelection) {
     // Only show course selection if the user has courses
-    if (user?.courses && user.courses.length > 0) {
+    if (user.courses && user.courses.length > 0) {
       return <CourseSelectionPage />;
     } else {
       // Display a message for users without any courses

@@ -126,9 +126,9 @@ export default function RegisterPage() {
       // Registration successful
       setSuccess(true);
       
-      // Redirect to login page after successful registration
+      // Redirect to sign-in page after successful registration
       setTimeout(() => {
-        router.push("/");
+        router.push("/sign-in");
       }, 2000);
     } catch (error: any) {
       setError(error.message || "An unexpected error occurred");
