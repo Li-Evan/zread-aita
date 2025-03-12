@@ -8,7 +8,7 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
-  const { username, password, nickname, secretCode } = await req.json();
+  const { username, password, nickname, email, secretCode } = await req.json();
   
   // Check secret code first
   if (secretCode !== 'greedisgood') {
@@ -39,6 +39,7 @@ export async function POST(req: Request) {
       username: username,
       password: hashedPassword,
       nickname: nickname,
+      email: email,
     });
 
     if (error) {
