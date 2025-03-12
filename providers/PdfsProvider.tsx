@@ -89,16 +89,29 @@ export const PdfsProvider: FC<PdfsProviderProps> = ({
           setPdfs(pdfs.sort((a, b) => a.name.localeCompare(b.name)));
         });
       } else {
-        // Only redirect to course selection if we have a logged-in user but no course
-        console.log("User logged in but no course selected, redirecting to course selection");
-        // Clear PDFs
-        setPdfs([]);
-        
-        // Set flag to trigger course selection
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('needCourseSelection', 'true');
-          // Navigate to the home page to trigger course selection
-          window.location.href = '/';
+        // Check if the user has any courses before redirecting
+        try {
+          const userData = JSON.parse(userStr);
+          // Only redirect to course selection if user has courses to select from
+          if (userData.courses && userData.courses.length > 0) {
+            console.log("User logged in but no course selected, redirecting to course selection");
+            // Clear PDFs
+            setPdfs([]);
+            
+            // Set flag to trigger course selection
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('needCourseSelection', 'true');
+              // Navigate to the home page to trigger course selection
+              window.location.href = '/';
+            }
+          } else {
+            // User has no courses, don't redirect to course selection
+            console.log("User has no courses, not redirecting to course selection");
+            setPdfs([]);
+          }
+        } catch (error) {
+          console.error("Error checking user courses:", error);
+          setPdfs([]);
         }
       }
     };

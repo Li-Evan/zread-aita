@@ -6,6 +6,7 @@ import { ChatPanel } from "@/components/chat/ChatPanel";
 import LoginModal from "@/components/LoginModal";
 import { useAuth, User } from "@/context/AuthContext";
 import dynamic from "next/dynamic";
+import { Button } from "@/components/ui/button";
 
 // Dynamically import the CourseSelectionPage component
 const CourseSelectionPage = dynamic(() => import("./components/CourseSelectionPage"), {
@@ -188,7 +189,30 @@ export default function Home() {
 
   // If user needs to select a course
   if (needCourseSelection) {
-    return <CourseSelectionPage />;
+    // Only show course selection if the user has courses
+    if (user?.courses && user.courses.length > 0) {
+      return <CourseSelectionPage />;
+    } else {
+      // Display a message for users without any courses
+      return (
+        <main className="flex h-[calc(100vh-57px)] overflow-hidden relative">
+          <div className="flex flex-col items-center justify-center w-full">
+            <div className="max-w-md p-8 bg-white dark:bg-gray-800 rounded-lg shadow-md">
+              <h1 className="text-2xl font-bold text-center mb-4 dark:text-white">No Courses Available</h1>
+              <p className="text-center text-gray-600 dark:text-gray-300 mb-6">
+                You are not enrolled in any courses. Please contact your administrator to get access.
+              </p>
+              <Button 
+                className="w-full" 
+                onClick={handleLogout}
+              >
+                Logout
+              </Button>
+            </div>
+          </div>
+        </main>
+      );
+    }
   }
 
   // If logged in and course is selected
@@ -199,3 +223,20 @@ export default function Home() {
     </main>
   );
 }
+
+// Add the logout handler function
+const handleLogout = () => {
+  // Remove specific user-related items instead of clearing everything
+  localStorage.removeItem('user');
+  localStorage.removeItem('needCourseSelection');
+  
+  // Reset the redirect loop counter to prevent any infinite loops
+  try {
+    sessionStorage.removeItem('redirectLoopCount');
+  } catch (e) {
+    console.error('Error accessing sessionStorage:', e);
+  }
+  
+  // Redirect to home page
+  window.location.href = '/';
+};
