@@ -47,7 +47,7 @@ export const ChatPdfPicker = () => {
         </ChatPdfUploadDialog>
         <div className="h-[1px] my-2 bg-primary/40 px-2" />
         {pdfs.map((pdf) => (
-          <SelectItem key={pdf.url} value={pdf.url}>
+          <SelectItem key={pdf.url} value={pdf.url} className="truncate" title={pdf.name}>
             {pdf.name}
           </SelectItem>
         ))}

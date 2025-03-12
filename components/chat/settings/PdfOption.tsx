@@ -104,7 +104,7 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
   return (
     <>
       <div
-        className="text-[0.7rem] flex justify-between space-x-1 items-center hover:cursor-pointer hover:bg-accent p-1 rounded-md"
+        className="text-[0.7rem] flex justify-between space-x-1 items-center hover:cursor-pointer hover:bg-accent p-1 rounded-md min-w-0"
         onClick={onClickOption}
       >
         {user?.role === "teacher" && isEditing ? (
@@ -118,11 +118,16 @@ export const PdfOption: FC<PdfOptionInterface> = ({ pdf }) => {
             />
           </form>
         ) : (
-          <span>{pdf.name}</span>
+          <span 
+            className="truncate overflow-hidden flex-1" 
+            title={pdf.name}
+          >
+            {pdf.name}
+          </span>
         )}
         
         {user?.role === "teacher" && (
-          <div className="flex space-x-1">
+          <div className="flex space-x-1 flex-shrink-0">
             <Button
               className="text-primary w-5 hover:text-blue-500 hover:cursor-pointer transition-all z-10"
               onClick={handleEditClick}
