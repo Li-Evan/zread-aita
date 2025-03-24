@@ -49,6 +49,7 @@ export const ChatProvider: FC<ChatProviderProps> = ({ children }) => {
       pdf: selectedPdf,
       model: selectedModel,
       settings,
+      course: user?.course,
     },
     headers: {
       'x-vercel-ai-data-stream': 'v1'

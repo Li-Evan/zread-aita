@@ -3,19 +3,15 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/db/data/supabase';
-
-type Course = {
-  course_id: number;
-  course_name: string;
-  course_info?: string;
-  role: number;
-};
+import { Course } from '@/types/course';
+import { useAuth } from '@/context/AuthContext';
 
 export default function CourseSelector() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [selectedCourse, setSelectedCourse] = useState<Course | null>(null);
   const [isOpen, setIsOpen] = useState(false);
   const router = useRouter();
+  const { user } = useAuth();
 
   useEffect(() => {
     // Get user and courses from local storage (not session storage)
@@ -56,18 +52,9 @@ export default function CourseSelector() {
       try {
         const userData = JSON.parse(userStr);
         
-        // Determine role based on the selected course
-        let role = "guest";
-        if (course.role === 0) {
-          role = "student";
-        } else if (course.role === 1) {
-          role = "teacher";
-        }
-        
         // Update user data with current selection
         const updatedUser = {
           ...userData,
-          role,
           course,
           last_selected_course_id: course.course_id
         };
@@ -117,7 +104,7 @@ export default function CourseSelector() {
         <span>
           {selectedCourse?.course_name || 'Select a course'}
           <span className="ml-2 text-xs">
-            ({selectedCourse?.role === 0 ? 'Student' : 'Teacher'})
+            ({user?.role || 'Guest'})
           </span>
         </span>
         <svg 
@@ -140,7 +127,7 @@ export default function CourseSelector() {
             >
               {course.course_name} 
               <span className="ml-2 text-xs text-gray-500">
-                ({course.role === 0 ? 'Student' : 'Teacher'})
+                ({user?.role || 'Guest'})
               </span>
             </button>
           ))}

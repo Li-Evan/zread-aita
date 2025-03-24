@@ -6,7 +6,7 @@ import { generateId, createDataStreamResponse, streamText } from 'ai';
 export const runtime = "edge";
 
 export async function POST(req: Request) {
-  const { messages, pdf, model, settings } = await req.json();
+  const { messages, pdf, model, settings, course } = await req.json();
 
   // Set default model if not provided
   let submittedModel = model as Model;
@@ -51,7 +51,8 @@ export async function POST(req: Request) {
     quotes: quotes.map(quote => ({
       text: quote.text,
       page: quote.page,
-    }))
+    })),
+    course: course
   };
 
   // Check if FLASK_SERVER_URL exists and make the appropriate call

@@ -6,13 +6,7 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
-
-// Define the course type based on the Supabase schema
-type Course = {
-  course_id: number;
-  course_name: string;
-  course_info: any; // Using 'any' since course_info is stored as JSONB
-};
+import { Course } from "@/types/course";
 
 export default function CoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -55,23 +49,15 @@ export default function CoursesPage() {
   }, [user, router]);
 
   // Function to display course info in a readable format
-  const displayCourseInfo = (courseInfo: any) => {
+  const displayCourseInfo = (courseInfo: Course['course_info']) => {
     if (!courseInfo) return "No additional information";
     
-    // If courseInfo is a string, return it directly
-    if (typeof courseInfo === "string") return courseInfo;
-    
-    // If courseInfo is an object, format it nicely
-    try {
-      if (typeof courseInfo === "object") {
-        return Object.entries(courseInfo)
-          .map(([key, value]) => `${key}: ${value}`)
-          .join(", ");
-      }
-      return JSON.stringify(courseInfo);
-    } catch (e) {
-      return "Unable to display course information";
+    // If courseInfo has a description, return it
+    if (courseInfo.description) {
+      return courseInfo.description;
     }
+    
+    return "No description available";
   };
 
   if (!user) {

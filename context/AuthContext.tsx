@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useState, useEffect } from "react";
+import { Course } from "@/types/course";
 
 // 定义用户信息类型
 export type User = {
@@ -8,18 +9,8 @@ export type User = {
   username: string;
   nickname: string;
   role: string;
-  course: {
-    course_id: number;
-    course_name: string;
-    course_info?: string;
-    role: number;
-  };
-  courses?: Array<{
-    course_id: number;
-    course_name: string;
-    course_info?: string;
-    role: number;
-  }>;
+  course: Course;
+  courses?: Course[];
   last_selected_course_id?: number;
 } | null;
 

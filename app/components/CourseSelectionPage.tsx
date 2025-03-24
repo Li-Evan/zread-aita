@@ -4,17 +4,13 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/db/data/supabase';
 import { triggerPdfRefresh } from '@/lib/utils';
-
-type Course = {
-  course_id: number;
-  course_name: string;
-  course_info?: string;
-  role: number;
-};
+import { Course } from '@/types/course';
+import { useAuth } from '@/context/AuthContext';
 
 export default function CourseSelectionPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const router = useRouter();
+  const { user } = useAuth();
 
   useEffect(() => {
     // Get user and courses from local storage
@@ -32,18 +28,9 @@ export default function CourseSelectionPage() {
     if (userStr) {
       const userData = JSON.parse(userStr);
       
-      // Determine role based on the selected course
-      let role = "guest";
-      if (course.role === 0) {
-        role = "student";
-      } else if (course.role === 1) {
-        role = "teacher";
-      }
-      
       // Update user data with selected course
       const updatedUser = {
         ...userData,
-        role,
         course,
         last_selected_course_id: course.course_id
       };
@@ -119,11 +106,13 @@ export default function CourseSelectionPage() {
               focus:outline-none focus:ring-2 focus:ring-blue-500 dark:text-white"
             >
               <div className="font-medium">{course.course_name}</div>
-              {course.course_info && (
-                <div className="mt-1 text-sm text-gray-500 dark:text-gray-300">{course.course_info}</div>
+              {course.course_info?.description && (
+                <div className="mt-1 text-sm text-gray-500 dark:text-gray-300">
+                  {course.course_info.description}
+                </div>
               )}
               <div className="mt-1 text-xs text-gray-500 dark:text-gray-400 italic">
-                {course.role === 0 ? 'Student' : 'Teacher'}
+                {user?.role || 'Guest'}
               </div>
             </button>
           ))}
