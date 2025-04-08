@@ -32,7 +32,7 @@
     "bcryptjs": "^2.4.3",
     "better-sqlite3": "^11.3.0",
     "class-variance-authority": "^0.7.0",
-    "clsx": "^2.1.0",
+    "clsx": "^2.1.1",
     "crypto": "^1.0.1",
     "crypto-browserify": "^3.12.0",
     "jose": "^5.8.0",
@@ -56,7 +56,7 @@
     "scriptjs": "^2.5.9",
     "sonner": "^1.4.41",
     "sqlite3": "^5.1.7",
-    "tailwind-merge": "^2.3.0",
+    "tailwind-merge": "^2.6.0",
     "tailwindcss-animate": "^1.0.7"
   },
   "devDependencies": {
