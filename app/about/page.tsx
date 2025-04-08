@@ -12,7 +12,7 @@ export default function AboutPage() {
             AI Tutor is an innovative educational platform that leverages artificial intelligence to provide personalized learning experiences. Our AI tutor adapts to your learning style, helps you understand complex concepts, and guides you through your educational journey.
           </p>
           <p className="text-lg mb-4">
-            Whether you're struggling with a specific topic or looking to deepen your understanding, AI Tutor is here to help you achieve your learning goals.
+            Whether you&apos;re struggling with a specific topic or looking to deepen your understanding, AI Tutor is here to help you achieve your learning goals.
           </p>
         </CardContent>
       </Card>
