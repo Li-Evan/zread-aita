@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { FaChevronDown, FaBook, FaSignOutAlt, FaUser, FaListUl } from 'react-icons/fa';
+import { FaChevronDown, FaBook, FaSignOutAlt, FaUser, FaListUl, FaLock } from 'react-icons/fa';
 import Link from 'next/link';
 
 export function UserMenu() {
@@ -108,6 +108,14 @@ export function UserMenu() {
         </DropdownMenuItem>
 
         <DropdownMenuSeparator />
+
+        {/* Change Password Link */}
+        <DropdownMenuItem asChild className="cursor-pointer">
+          <Link href="/change-password">
+            <FaLock className="mr-2 h-4 w-4" />
+            <span>Change Password</span>
+          </Link>
+        </DropdownMenuItem>
         
         {/* Logout option */}
         <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-500 hover:text-red-500">
